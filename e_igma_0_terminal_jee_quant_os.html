@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EИIGMA-0 TERMINAL // JEE QUANT OS</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: JetBrains Mono & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* STRICT BLOOMBERG TERMINAL TUI OVERRIDES */
+    *, *::before, *::after {
+      border-radius: 0px !important;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #000000;
+      color: #F0F0F0;
+      font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    /* Crisp Terminal Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #000000; border-left: 1px solid #1E1E1E; }
+    ::-webkit-scrollbar-thumb { background: #333333; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF9900; }
+
+    /* Bloomberg Color Utilities */
+    .bb-bg { background-color: #000000; }
+    .bb-panel { background-color: #0A0A0A; border: 1px solid #2A2A2A; }
+    .bb-panel-alt { background-color: #111111; border: 1px solid #2A2A2A; }
+    .bb-amber { color: #FF9900; }
+    .bb-gold { color: #FFB800; }
+    .bb-cyan { color: #00E5FF; }
+    .bb-green { color: #00FF66; }
+    .bb-red { color: #FF3333; }
+    .bb-muted { color: #777777; }
+
+    .bb-bar-amber { background-color: #FF9900; color: #000000; font-weight: 800; }
+    .bb-bar-cyan { background-color: #00E5FF; color: #000000; font-weight: 800; }
+    .bb-bar-green { background-color: #00FF66; color: #000000; font-weight: 800; }
+    .bb-bar-red { background-color: #FF3333; color: #000000; font-weight: 800; }
+    .bb-bar-blue { background-color: #0055AA; color: #FFFFFF; font-weight: 700; }
+
+    input, select, textarea, button {
+      font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+      border-radius: 0px !important;
+    }
+    input[type="time"]::-webkit-calendar-picker-indicator,
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(1) saturate(5) hue-rotate(10deg);
+      cursor: pointer;
+    }
+    .blink-cursor::after {
+      content: '█';
+      animation: bb-blink 1s step-end infinite;
+      color: #FF9900;
+      margin-left: 2px;
+    }
+    @keyframes bb-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .ai-output pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-black text-[#F0F0F0] text-xs leading-tight selection:bg-[#FF9900] selection:text-black">
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-1.5 pointer-events-none max-w-md"></div>
+
+  <!-- =================================================================== -->
+  <!-- MODALS: RESET, API CONFIG, HELP CHEAT-SHEET                         -->
+  <!-- =================================================================== -->
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="bb-panel border-[#FF3333] max-w-md w-full">
+      <div class="bb-bar-red px-3 py-1.5 flex items-center justify-between text-xs uppercase tracking-wider">
+        <span>[!] SYSTEM RESET CONFIRMATION</span>
+        <button onclick="closeModal('reset-modal')" class="font-bold px-1 hover:bg-black hover:text-[#FF3333]">[X]</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-[#F0F0F0] text-xs leading-relaxed">
+          WARNING: Restoring factory telemetry will reset all 84 chapters, accuracies, SRS intervals, execution logs, and mock scores to the baseline snapshot (<span class="bb-amber font-bold">28 NOV 2026</span>).
+        </p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-[#2A2A2A]">
+          <button onclick="closeModal('reset-modal')" class="px-3 py-1.5 border border-[#555555] text-[#CCCCCC] hover:border-white text-xs uppercase">ABORT [ESC]</button>
+          <button onclick="confirmResetData()" class="px-3 py-1.5 bg-[#FF3333] text-black font-bold hover:bg-[#FF5555] text-xs uppercase">CONFIRM RESET &lt;GO&gt;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini API Config Modal -->
+  <div id="apikey-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="bb-panel border-[#00E5FF] max-w-lg w-full">
+      <div class="bb-bar-cyan px-3 py-1.5 flex items-center justify-between text-xs uppercase tracking-wider">
+        <span>[F9] GEMINI QUANT AI CONFIGURATION</span>
+        <button onclick="closeModal('apikey-modal')" class="font-bold px-1 hover:bg-black hover:text-[#00E5FF]">[X]</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-[#AAAAAA] text-[11px] leading-relaxed">
+          EИIGMA-0 Quant AI works out-of-the-box in this workspace. If you save this HTML file locally, paste your own Google Gemini API key below (stored only in your browser's <span class="bb-amber">localStorage</span>).
+        </p>
+        <div>
+          <label class="block text-[10px] uppercase bb-amber mb-1">OPTIONAL GEMINI API KEY (LEAVE BLANK FOR BUILT-IN RUNTIME)</label>
+          <input type="password" id="cfg-api-key" placeholder="AIzaSy... (optional)"
+            class="w-full bg-black border border-[#3A3A3A] focus:border-[#00E5FF] px-2.5 py-1.5 text-xs text-[#00FF66] focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase bb-amber mb-1">MODEL ENDPOINT</label>
+          <select id="cfg-api-model" class="w-full bg-black border border-[#3A3A3A] focus:border-[#00E5FF] px-2.5 py-1.5 text-xs text-[#F0F0F0] focus:outline-none">
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Default / Built-in)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Standalone Local)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fast Local)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Quant Local)</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-[#2A2A2A]">
+          <button onclick="clearApiKey()" class="px-2.5 py-1 border border-[#FF3333] text-[#FF3333] hover:bg-[#FF3333] hover:text-black text-[11px] uppercase">CLEAR KEY</button>
+          <div class="flex gap-2">
+            <button onclick="closeModal('apikey-modal')" class="px-3 py-1 border border-[#555555] text-[#CCCCCC] text-[11px] uppercase">CANCEL</button>
+            <button onclick="saveApiConfig()" class="px-3 py-1 bb-bar-cyan text-[11px] uppercase hover:opacity-90">SAVE CONFIG &lt;GO&gt;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Cheat Sheet Modal -->
+  <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="bb-panel border-[#FF9900] max-w-2xl w-full">
+      <div class="bb-bar-amber px-3 py-1.5 flex items-center justify-between text-xs uppercase tracking-wider">
+        <span>[?] EИIGMA-0 TERMINAL COMMAND REFERENCE</span>
+        <button onclick="closeModal('help-modal')" class="font-bold px-1 hover:bg-black hover:text-[#FF9900]">[X]</button>
+      </div>
+      <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+        <div class="space-y-1.5">
+          <div class="bb-amber font-bold uppercase border-b border-[#2A2A2A] pb-1">NAVIGATION & FUNCTION KEYS</div>
+          <div><span class="bb-cyan font-bold">F1 / TERM</span> : 4-Panel Bloomberg Workspace</div>
+          <div><span class="bb-cyan font-bold">F2 / FLOOR</span> : Bare Minimum Exam-Proximity Protocol</div>
+          <div><span class="bb-cyan font-bold">F3 / SCHED</span> : Conflict-Free Schedule &amp; GCal .ICS</div>
+          <div><span class="bb-cyan font-bold">F4 / MATRIX</span> : 84-Chapter Master ROI Order Book</div>
+          <div><span class="bb-cyan font-bold">F5 / MOCKS</span> : Mock Ladder, Charts &amp; 48-Day Roadmap</div>
+          <div><span class="bb-cyan font-bold">F6 / AI &lt;q&gt;</span> : Ask EИIGMA-0 Quant AI Strategist</div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="bb-amber font-bold uppercase border-b border-[#2A2A2A] pb-1">UTILITY COMMANDS</div>
+          <div><span class="bb-green font-bold">/ (Slash)</span> : Focus Command Line [ EИ0 &gt; ]</div>
+          <div><span class="bb-green font-bold">DATE YYYY-MM-DD</span> : Jump Simulated Date</div>
+          <div><span class="bb-green font-bold">TODAY</span> : Reset Date to Today</div>
+          <div><span class="bb-green font-bold">APIKEY / F9</span> : Configure Gemini API Key &amp; Model</div>
+          <div><span class="bb-green font-bold">GCAL / F8</span> : Download Today's .ICS Calendar</div>
+          <div><span class="bb-green font-bold">RESET / F10</span> : Restore Baseline Data</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- TOP BLOOMBERG COMMAND LINE BAR                                      -->
+  <!-- =================================================================== -->
+  <header class="sticky top-0 z-40 bg-black border-b border-[#FF9900]">
+    <!-- Row 1: Command Line + Date Simulator -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 bg-[#0A0A0A] border-b border-[#2A2A2A]">
+      <!-- Brand + Command Input -->
+      <div class="flex items-center gap-2 flex-1 min-w-[260px]">
+        <div class="bb-bar-amber px-2 py-1 text-xs tracking-wider shrink-0">EИIGMA-0 // QUANT OS</div>
+        <form onsubmit="handleCommandSubmit(event)" class="flex items-center flex-1 max-w-xl border border-[#FF9900] bg-black">
+          <span class="px-2 py-1 text-[#FF9900] font-bold text-xs shrink-0 select-none">[ EИ0 &gt; ]</span>
+          <input type="text" id="cmd-input" autocomplete="off"
+            placeholder="TYPE COMMAND (TERM, FLOOR, SCHED, MATRIX, MOCKS, AI <question>, DATE YYYY-MM-DD, HELP)..."
+            class="w-full bg-black text-[#FFB800] placeholder-[#555555] text-xs py-1 px-1 focus:outline-none uppercase" />
+          <button type="submit" class="bb-bar-amber px-2.5 py-1 text-xs hover:bg-[#FFB800] shrink-0">&lt;GO&gt;</button>
+        </form>
+      </div>
+
+      <!-- Date Stepper & Clock -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="shiftSimulatedDate(-1)" title="Previous Day" class="px-2 py-1 bg-[#111111] border border-[#333333] hover:border-[#FF9900] text-[#FF9900] font-bold">&lt;</button>
+        <input type="date" id="sim-date-input" min="2026-11-22" max="2027-01-15" onchange="setSimulatedDate(this.value)"
+          class="bg-black border border-[#333333] focus:border-[#00E5FF] text-[#00E5FF] font-bold text-xs px-2 py-0.5 focus:outline-none" />
+        <button onclick="shiftSimulatedDate(1)" title="Next Day" class="px-2 py-1 bg-[#111111] border border-[#333333] hover:border-[#FF9900] text-[#FF9900] font-bold">&gt;</button>
+        <button onclick="setSimulatedDate(getClampedTodayISO())" class="px-2 py-1 bg-[#111111] border border-[#333333] hover:border-[#00E5FF] text-[#F0F0F0] text-[11px] font-bold">TODAY</button>
+        <button onclick="openModal('help-modal')" class="px-2 py-1 bg-[#111111] border border-[#333333] hover:border-[#FF9900] text-[#FF9900] text-[11px] font-bold">[?]</button>
+      </div>
+    </div>
+
+    <!-- Row 2: Function Key Bar -->
+    <div class="flex items-center gap-1 px-2 py-1 bg-black border-b border-[#2A2A2A] overflow-x-auto text-[11px]">
+      <button id="fkey-term" onclick="switchView('term')" class="fkey-btn px-2.5 py-1 border border-[#FF9900] bg-[#FF9900] text-black font-bold whitespace-nowrap">F1:TERM</button>
+      <button id="fkey-floor" onclick="switchView('floor')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F2:FLOOR</button>
+      <button id="fkey-sched" onclick="switchView('sched')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F3:SCHED</button>
+      <button id="fkey-matrix" onclick="switchView('matrix')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F4:MATRIX</button>
+      <button id="fkey-mocks" onclick="switchView('mocks')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F5:MOCKS</button>
+      <button id="fkey-ai" onclick="switchView('ai')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#00E5FF] hover:border-[#00E5FF] whitespace-nowrap">F6:QUANT-AI</button>
+      <span class="text-[#333333] px-1">|</span>
+      <button onclick="downloadGcalIcs()" class="px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#00FF66] hover:border-[#00FF66] whitespace-nowrap">F8:GCAL .ICS</button>
+      <button onclick="openApiModal()" class="px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#00E5FF] hover:border-[#00E5FF] whitespace-nowrap">F9:API CFG</button>
+      <button onclick="openModal('reset-modal')" class="px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#FF3333] hover:border-[#FF3333] whitespace-nowrap">F10:RESET</button>
+    </div>
+
+    <!-- Row 3: Live Telemetry Ticker Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2.5 py-1 bg-[#080808] text-[11px] uppercase">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span>W1 COV: <strong id="tick-w1" class="bb-cyan">17.6%</strong> <span id="tick-w1-sub" class="bb-muted">(963/5486)</span></span>
+        <span>MASTERED: <strong id="tick-mastered" class="bb-green">10/84</strong></span>
+        <span>RESCUE: <strong id="tick-rescue" class="bb-red">4 LEAKS</strong> <span id="tick-unver" class="bb-amber">+3 UNVER</span></span>
+        <span>DUE SRS: <strong id="tick-srs" class="bb-gold">0</strong></span>
+        <span>NEXT EXAM: <strong id="tick-mock" class="bb-amber">LVL 1 (T-4D)</strong></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="tick-floor-badge" class="px-1.5 py-0.5 bg-[#FF3333] text-black font-bold">FLOOR: 0/4 [BREACHED]</span>
+        <span id="tick-ai-status" class="bb-cyan font-bold">AI: READY</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- MAIN WORKSPACE VIEWS                                                -->
+  <!-- =================================================================== -->
+  <main class="flex-1 p-2 space-y-2 max-w-[1680px] w-full mx-auto">
+
+    <!-- ================================================================= -->
+    <!-- VIEW F1: 4-PANEL BLOOMBERG TERMINAL WORKSPACE (TERM)              -->
+    <!-- ================================================================= -->
+    <section id="view-term" class="space-y-2">
+      <!-- Exam Proximity Alert Strip -->
+      <div id="term-proximity-banner" class="bb-panel border-[#FF9900] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+
+      <!-- 2x2 Bloomberg Quadrant Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
+        <!-- QUADRANT 1: BARE MINIMUM DAILY FLOOR -->
+        <div class="bb-panel flex flex-col">
+          <div class="bb-bar-amber px-2.5 py-1 flex items-center justify-between text-[11px] uppercase">
+            <span>[1] BARE MINIMUM DAILY FLOOR // EXAM-PROXIMITY PROTOCOL</span>
+            <span id="q1-floor-status" class="font-bold">0/0</span>
+          </div>
+          <div id="q1-floor-budget" class="px-2.5 py-1.5 bg-[#111111] border-b border-[#2A2A2A] flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+          <div id="q1-floor-list" class="p-2 space-y-1.5 max-h-[380px] overflow-y-auto flex-1"></div>
+        </div>
+
+        <!-- QUADRANT 2: EИIGMA-0 QUANT AI STRATEGIST -->
+        <div class="bb-panel border-[#00E5FF]/60 flex flex-col">
+          <div class="bb-bar-cyan px-2.5 py-1 flex items-center justify-between text-[11px] uppercase">
+            <span>[2] EИIGMA-0 QUANT AI // CLOSED-LOOP NEXT-MOVE ENGINE</span>
+            <label class="flex items-center gap-1.5 cursor-pointer text-[10px] font-bold">
+              <input type="checkbox" id="auto-think-toggle" onchange="toggleAutoThink(this.checked)" class="accent-black cursor-pointer" />
+              <span>AUTO-THINK ON LOG</span>
+            </label>
+          </div>
+          <!-- AI Macro Buttons -->
+          <div class="px-2 py-1.5 bg-[#111111] border-b border-[#2A2A2A] flex flex-wrap items-center gap-1.5">
+            <button onclick="runAiMacro('bare_min')" class="px-2 py-1 border border-[#FF9900] text-[#FF9900] hover:bg-[#FF9900] hover:text-black text-[10px] font-bold">[BARE MIN BRIEF]</button>
+            <button onclick="runAiMacro('emergency_2h')" class="px-2 py-1 border border-[#FF3333] text-[#FF3333] hover:bg-[#FF3333] hover:text-black text-[10px] font-bold">[2-HR EMERGENCY]</button>
+            <button onclick="runAiMacro('exam_prox')" class="px-2 py-1 border border-[#FFB800] text-[#FFB800] hover:bg-[#FFB800] hover:text-black text-[10px] font-bold">[EXAM PROXIMITY]</button>
+            <button onclick="runAiMacro('leak_autopsy')" class="px-2 py-1 border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black text-[10px] font-bold">[LEAK AUTOPSY]</button>
+            <button onclick="runAiMacro('next_move')" class="ml-auto px-2.5 py-1 bb-bar-green text-[10px] hover:opacity-90">ANALYZE NEXT MOVE &lt;GO&gt;</button>
+          </div>
+          <!-- AI Output Terminal -->
+          <div id="term-ai-output" class="ai-output p-2.5 bg-black text-[#F0F0F0] text-[11px] leading-relaxed max-h-[290px] overflow-y-auto flex-1 font-mono">
+            <div class="bb-muted">&gt; EИIGMA-0 QUANT AI STANDING BY.</div>
+            <div class="bb-muted">&gt; LOG ANY RESULT IN PANEL [1] OR [3], OR CLICK A MACRO ABOVE TO COMPUTE YOUR NEXT OPTIMAL MOVE.</div>
+          </div>
+          <!-- Quick AI Prompt Bar -->
+          <form onsubmit="handleQuickAiAsk(event, 'term-ai-input')" class="flex border-t border-[#2A2A2A] bg-[#0A0A0A]">
+            <span class="px-2 py-1.5 bb-cyan font-bold text-[11px]">AI&gt;</span>
+            <input type="text" id="term-ai-input" placeholder="Ask Strategist (e.g. 'Bombed Chem Eq, 3 hrs left today')..."
+              class="w-full bg-transparent text-[#F0F0F0] placeholder-[#555555] text-[11px] py-1 px-1 focus:outline-none" />
+            <button type="submit" class="bb-bar-cyan px-3 py-1 text-[10px] hover:opacity-90">ASK &lt;GO&gt;</button>
+          </form>
+        </div>
+
+        <!-- QUADRANT 3: CONFLICT-FREE DAILY SCHEDULE + PW LIVE -->
+        <div class="bb-panel flex flex-col">
+          <div class="bb-bar-blue px-2.5 py-1 flex items-center justify-between text-[11px] uppercase">
+            <span>[3] DAILY EXECUTION TIMELINE // PW-AWARE CONFLICT-FREE</span>
+            <div class="flex items-center gap-2">
+              <span id="q3-sched-summary" class="text-[10px]">0 TASKS</span>
+              <button onclick="switchView('sched')" class="px-1.5 py-0.5 bg-black text-[#00E5FF] border border-[#00E5FF] text-[10px] hover:bg-[#00E5FF] hover:text-black">EXPAND [F3]</button>
+            </div>
+          </div>
+          <div id="q3-timeline-list" class="p-2 space-y-1.5 max-h-[340px] overflow-y-auto flex-1"></div>
+        </div>
+
+        <!-- QUADRANT 4: TOP E0 ORDER BOOK + TODAY'S EXECUTION LOG -->
+        <div class="bb-panel flex flex-col">
+          <div class="bb-bar-green px-2.5 py-1 flex items-center justify-between text-[11px] uppercase">
+            <span>[4] HIGH-ROI ORDER BOOK (TOP E0) &amp; EXECUTION TAPE</span>
+            <button onclick="switchView('matrix')" class="px-1.5 py-0.5 bg-black text-[#00FF66] border border-[#00FF66] text-[10px] hover:bg-[#00FF66] hover:text-black">FULL 84 [F4]</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#2A2A2A] flex-1">
+            <!-- Top Unstudied Sprints -->
+            <div class="p-2 space-y-1.5 max-h-[340px] overflow-y-auto">
+              <div class="text-[10px] bb-amber font-bold uppercase border-b border-[#2A2A2A] pb-1">TOP UNSTUDIED BY E0 (OFFENSE)</div>
+              <div id="q4-top-e0-list" class="space-y-1.5"></div>
+            </div>
+            <!-- Today's Execution Log -->
+            <div class="p-2 space-y-1.5 max-h-[340px] overflow-y-auto">
+              <div class="flex items-center justify-between border-b border-[#2A2A2A] pb-1">
+                <span class="text-[10px] bb-cyan font-bold uppercase">TODAY'S EXECUTION TAPE</span>
+                <span id="q4-log-count" class="text-[10px] bb-muted">0 LOGS</span>
+              </div>
+              <div id="q4-exec-log" class="space-y-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW F2: BARE MINIMUM EXAM-PROXIMITY PROTOCOL (FLOOR)             -->
+    <!-- ================================================================= -->
+    <section id="view-floor" class="hidden space-y-2">
+      <div id="floor-full-banner" class="bb-panel border-[#FF9900] p-3"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div class="lg:col-span-2 bb-panel">
+          <div class="bb-bar-amber px-3 py-1.5 flex items-center justify-between text-xs uppercase">
+            <span>BARE MINIMUM NON-NEGOTIABLE CHECKLIST</span>
+            <span id="floor-view-progress">0/0</span>
+          </div>
+          <div id="floor-full-list" class="p-3 space-y-2"></div>
+        </div>
+        <div class="bb-panel flex flex-col">
+          <div class="bb-bar-blue px-3 py-1.5 text-xs uppercase">PROXIMITY RULESET &amp; TIME BUDGET</div>
+          <div class="p-3 space-y-2.5 text-[11px]">
+            <div id="floor-budget-details" class="space-y-1.5 border-b border-[#2A2A2A] pb-2.5"></div>
+            <div class="space-y-1.5">
+              <div class="bb-amber font-bold">PROXIMITY TIER LOGIC:</div>
+              <div class="p-1.5 bg-[#111111] border-l-2 border-[#FF3333]"><strong class="bb-red">T-0 (EXAM DAY):</strong> Mock Test + Log Score/Leak Tag + 20m Formula Sweep. New chapters LOCKED.</div>
+              <div class="p-1.5 bg-[#111111] border-l-2 border-[#FF9900]"><strong class="bb-amber">T-1 to T-2 (CRITICAL):</strong> Top 2 Rescue Leaks (&lt;60%) + All Due SRS + 15m Formula Recall. New Sprints = 0.</div>
+              <div class="p-1.5 bg-[#111111] border-l-2 border-[#FFB800]"><strong class="bb-gold">T-3 to T-5 (HIGH ALERT):</strong> Top 2 Rescue/Unver + Top 1 High-ROI Unstudied + Due SRS.</div>
+              <div class="p-1.5 bg-[#111111] border-l-2 border-[#00FF66]"><strong class="bb-green">T-6+ (BUILD PHASE):</strong> Top 1 Rescue + Top 1 High-ROI Unstudied + 1 Unknown→Known + Due SRS.</div>
+            </div>
+            <div class="pt-2 border-t border-[#2A2A2A]">
+              <label class="block text-[10px] bb-muted uppercase mb-1">LOG ACTUAL STUDY MINUTES TODAY</label>
+              <div class="flex gap-1.5">
+                <input type="number" id="floor-actual-mins" min="0" max="960" step="15" placeholder="e.g. 180"
+                  class="w-full bg-black border border-[#333333] px-2 py-1 text-xs text-[#00FF66] focus:outline-none focus:border-[#00FF66]" />
+                <button onclick="logActualStudyMinutes(document.getElementById('floor-actual-mins').value)" class="bb-bar-green px-3 py-1 text-[11px]">LOG</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW F3: CONFLICT-FREE SCHEDULE + PW LIVE + GCAL .ICS (SCHED)     -->
+    <!-- ================================================================= -->
+    <section id="view-sched" class="hidden space-y-2">
+      <!-- Config Bar -->
+      <div class="bb-panel p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2A2A] pb-2">
+          <div class="flex items-center gap-2">
+            <span class="bb-bar-blue px-2 py-0.5 text-[11px]">SCHEDULER CONFIG</span>
+            <span id="sched-date-title" class="bb-cyan font-bold text-xs">01 DEC 2026</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://calendar.google.com/calendar/u/0/r/settings/export" target="_blank" rel="noopener noreferrer"
+              class="px-2.5 py-1 border border-[#333333] hover:border-[#00E5FF] text-[#00E5FF] text-[11px]">OPEN GCAL IMPORT</a>
+            <button onclick="downloadGcalIcs()" class="bb-bar-green px-3 py-1 text-[11px] hover:opacity-90">DOWNLOAD .ICS [F8]</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
+          <div>
+            <label class="block text-[10px] bb-muted">DAY START</label>
+            <input type="time" id="gcal-day-start" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1.5 py-1 text-[#00E5FF]" />
+          </div>
+          <div>
+            <label class="block text-[10px] bb-muted">DAY END</label>
+            <input type="time" id="gcal-day-end" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1.5 py-1 text-[#00E5FF]" />
+          </div>
+          <div>
+            <label class="block text-[10px] bb-muted">BREAK (MIN)</label>
+            <input type="number" id="gcal-break-mins" min="0" max="60" step="5" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1.5 py-1 text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#00E5FF]">PW PHYSICS</label>
+            <div class="flex items-center gap-1">
+              <input type="time" id="gcal-phy-start" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1 py-1 text-[10px]" />
+              <input type="time" id="gcal-phy-end" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1 py-1 text-[10px]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#D946EF]">PW CHEMISTRY</label>
+            <div class="flex items-center gap-1">
+              <input type="time" id="gcal-chm-start" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1 py-1 text-[10px]" />
+              <input type="time" id="gcal-chm-end" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1 py-1 text-[10px]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#FFB800]">PW MATHS</label>
+            <div class="flex items-center gap-1">
+              <input type="time" id="gcal-mth-start" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1 py-1 text-[10px]" />
+              <input type="time" id="gcal-mth-end" onchange="saveGcalConfig()" class="w-full bg-black border border-[#333333] px-1 py-1 text-[10px]" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-[11px] pt-1">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="gcal-include-pw-ics" onchange="saveGcalConfig()" class="accent-[#FF9900]" />
+            <span>INCLUDE PW LIVE IN .ICS</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="gcal-autoblock-mocks" onchange="saveGcalConfig()" class="accent-[#FF9900]" />
+            <span>AUTO-BLOCK MOCKS (10:00–13:00)</span>
+          </label>
+          <span id="sched-overflow-warn" class="hidden bb-red font-bold"></span>
+        </div>
+      </div>
+
+      <!-- Full Chronological Timeline -->
+      <div class="bb-panel">
+        <div class="bb-bar-amber px-3 py-1.5 flex items-center justify-between text-xs uppercase">
+          <span>CHRONOLOGICAL EXECUTION SCHEDULE (ZERO OVERLAP)</span>
+          <span id="sched-full-summary">0 TASKS</span>
+        </div>
+        <div id="sched-full-list" class="p-2.5 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW F4: 84-CHAPTER MASTER ROI ORDER BOOK (MATRIX)                -->
+    <!-- ================================================================= -->
+    <section id="view-matrix" class="hidden space-y-2">
+      <div class="bb-panel p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="filter-subj" onchange="renderMatrix()" class="bg-black border border-[#333333] px-2 py-1 text-xs text-[#F0F0F0] focus:border-[#FF9900] focus:outline-none">
+            <option value="ALL">SUBJ: ALL (84)</option>
+            <option value="Physics">PHYSICS (28)</option>
+            <option value="Chemistry">CHEMISTRY (27)</option>
+            <option value="Mathematics">MATHEMATICS (29)</option>
+          </select>
+          <select id="filter-state" onchange="renderMatrix()" class="bg-black border border-[#333333] px-2 py-1 text-xs text-[#F0F0F0] focus:border-[#FF9900] focus:outline-none">
+            <option value="ALL">STATE: ALL</option>
+            <option value="RESCUE">CRITICAL RESCUE (&lt;60%)</option>
+            <option value="UNVERIFIED">UNVERIFIED (KNOWN, NO ACC)</option>
+            <option value="UNSTUDIED">UNSTUDIED (SPRINT POOL)</option>
+            <option value="UNKNOWN">UNKNOWN (PRACTICED)</option>
+            <option value="KNOWN">ALL KNOWN</option>
+            <option value="MASTERED">MASTERED (&ge;70%)</option>
+          </select>
+          <select id="filter-cls" onchange="renderMatrix()" class="bg-black border border-[#333333] px-2 py-1 text-xs text-[#F0F0F0] focus:border-[#FF9900] focus:outline-none">
+            <option value="ALL">CLS: 11 &amp; 12</option>
+            <option value="12">CLASS 12</option>
+            <option value="11">CLASS 11</option>
+          </select>
+          <select id="sort-by" onchange="renderMatrix()" class="bg-black border border-[#333333] px-2 py-1 text-xs text-[#FF9900] focus:border-[#FF9900] focus:outline-none">
+            <option value="e0_desc">SORT: E0 DESC</option>
+            <option value="prio_desc">SORT: PRIO DESC</option>
+            <option value="w1_desc">SORT: W1 DESC</option>
+            <option value="acc_asc">SORT: ACC ASC</option>
+            <option value="name_asc">SORT: NAME A-Z</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="filter-search" oninput="renderMatrix()" placeholder="FILTER CHAPTER / SUBTOPIC..."
+            class="bg-black border border-[#333333] focus:border-[#00E5FF] px-2.5 py-1 text-xs text-[#00E5FF] w-56 focus:outline-none" />
+          <span id="matrix-count-label" class="text-[11px] bb-muted">84/84</span>
+        </div>
+      </div>
+
+      <div class="bb-panel overflow-x-auto">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-[#111111] border-b border-[#FF9900] text-[#FF9900] uppercase">
+              <th class="py-2 px-2">E0</th>
+              <th class="py-2 px-2">CHAPTER &amp; SUBTOPICS</th>
+              <th class="py-2 px-2">SUBJ/CLS</th>
+              <th class="py-2 px-2 text-right">W1(M+A)</th>
+              <th class="py-2 px-2 text-center">SZ</th>
+              <th class="py-2 px-2 text-right">PRIO</th>
+              <th class="py-2 px-2 text-center">ADV</th>
+              <th class="py-2 px-2">STATE</th>
+              <th class="py-2 px-2">ACC %</th>
+              <th class="py-2 px-2">STARS</th>
+              <th class="py-2 px-2">NEXT REV</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-[#1E1E1E]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW F5: MOCK LADDER, CHARTS & 48-DAY ROADMAP (MOCKS)             -->
+    <!-- ================================================================= -->
+    <section id="view-mocks" class="hidden space-y-2">
+      <!-- Subject W1 Coverage -->
+      <div class="bb-panel p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="bb-amber font-bold uppercase text-xs">SUBJECT-WISE W1 WEIGHTAGE COVERAGE</span>
+          <span id="subject-total-w1-badge" class="bb-cyan text-xs font-bold"></span>
+        </div>
+        <div id="subject-progress-grid" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
+        <!-- Daily Score Chart -->
+        <div class="bb-panel p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="bb-green font-bold uppercase text-xs">DAILY SCORE VS LINEAR GOAL (+4 PTS/DAY)</span>
+            <span class="text-[10px] bb-muted">GREEN: ACTUAL | CYAN: GOAL</span>
+          </div>
+          <div class="bg-black border border-[#2A2A2A] p-2">
+            <svg id="daily-score-svg" viewBox="0 0 600 200" class="w-full h-44 overflow-visible"></svg>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#2A2A2A]">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] bb-muted">DATE:</span>
+              <input type="date" id="log-daily-date" min="2026-11-20" max="2026-12-09" class="bg-black border border-[#333333] px-2 py-1 text-xs text-[#00E5FF]" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="log-daily-val" min="0" max="300" placeholder="SCORE" class="w-24 bg-black border border-[#333333] px-2 py-1 text-xs text-[#00FF66]" />
+              <button onclick="saveDailyScore()" class="bb-bar-green px-3 py-1 text-xs">LOG &lt;GO&gt;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mock Ladder Chart + Table -->
+        <div class="bb-panel p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="bb-amber font-bold uppercase text-xs">MOCK TEST LADDER (75 → 250 / 300)</span>
+            <span class="text-[10px] bb-muted">RED: ACTUAL | AMBER: TARGET</span>
+          </div>
+          <div class="bg-black border border-[#2A2A2A] p-2">
+            <svg id="mock-ladder-svg" viewBox="0 0 600 200" class="w-full h-44 overflow-visible"></svg>
+          </div>
+          <div class="overflow-x-auto border border-[#2A2A2A]">
+            <table class="w-full text-left text-[11px]">
+              <thead class="bg-[#111111] text-[#FF9900] border-b border-[#2A2A2A]">
+                <tr>
+                  <th class="py-1.5 px-2">MOCK</th>
+                  <th class="py-1.5 px-2">DATE</th>
+                  <th class="py-1.5 px-2">GOAL</th>
+                  <th class="py-1.5 px-2">ACTUAL</th>
+                  <th class="py-1.5 px-2">PRIMARY LEAK</th>
+                  <th class="py-1.5 px-2 text-right">DELTA</th>
+                </tr>
+              </thead>
+              <tbody id="mock-ladder-tbody" class="divide-y divide-[#1E1E1E] bg-black"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 48-Day 4-Phase Roadmap -->
+      <div class="bb-panel p-3">
+        <div class="bb-amber font-bold uppercase text-xs mb-2">48-DAY EXECUTION ROADMAP (29 NOV 2026 – 15 JAN 2027)</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2 text-[11px]">
+          <div class="bg-black border border-[#00E5FF] p-2.5">
+            <div class="bb-cyan font-bold mb-1">PHASE 1 · 29 NOV – 05 DEC [JRTS-2 &amp; LVL1]</div>
+            <div class="text-[#CCCCCC]">Clear 0% leaks (Chem Eq, Complex, P&amp;C) + Top 10 E0 (d&amp;f Block, Dual Nature, 3D Geo, Vector, Coord). Target: <strong class="bb-cyan">125</strong>.</div>
+          </div>
+          <div class="bg-black border border-[#00FF66] p-2.5">
+            <div class="bb-green font-bold mb-1">PHASE 2 · 06 DEC – 21 DEC [JRTS-3 &amp; LVL2]</div>
+            <div class="text-[#CCCCCC]">2 new ch/day (Magnetism, Current, Optics, GOC, Amines, Electrochem, DE) with &ge;70% acc gate. Target: <strong class="bb-green">200</strong>.</div>
+          </div>
+          <div class="bg-black border border-[#FF9900] p-2.5">
+            <div class="bb-amber font-bold mb-1">PHASE 3 · 22 DEC – 05 JAN [LVL3]</div>
+            <div class="text-[#CCCCCC]">Finish remaining Mains syllabus (Carbonyls, Biomolecules, Conics, Integration, SHM/Waves, Semi). Target: <strong class="bb-amber">225</strong>.</div>
+          </div>
+          <div class="bg-black border border-[#D946EF] p-2.5">
+            <div class="text-[#D946EF] font-bold mb-1">PHASE 4 · 06 JAN – 15 JAN [LVL4 PEAK]</div>
+            <div class="text-[#CCCCCC]">Zero new Mains theory. Focus Advanced-only topics &amp; push 3★ → 5★ mastery. Target: <strong class="text-[#D946EF]">250</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW F6: DEDICATED QUANT AI STRATEGIST TERMINAL (AI)              -->
+    <!-- ================================================================= -->
+    <section id="view-ai" class="hidden space-y-2">
+      <div class="bb-panel border-[#00E5FF]">
+        <div class="bb-bar-cyan px-3 py-1.5 flex items-center justify-between text-xs uppercase">
+          <span>EИIGMA-0 QUANT AI STRATEGIST // FULL TERMINAL CONSOLE</span>
+          <button onclick="openApiModal()" class="px-2 py-0.5 bg-black text-[#00E5FF] border border-[#00E5FF] text-[10px]">API CONFIG [F9]</button>
+        </div>
+        <div class="p-2.5 bg-[#111111] border-b border-[#2A2A2A] flex flex-wrap items-center gap-2">
+          <button onclick="runAiMacro('bare_min')" class="px-2.5 py-1 border border-[#FF9900] text-[#FF9900] hover:bg-[#FF9900] hover:text-black text-xs font-bold">[BARE MIN BRIEF]</button>
+          <button onclick="runAiMacro('emergency_2h')" class="px-2.5 py-1 border border-[#FF3333] text-[#FF3333] hover:bg-[#FF3333] hover:text-black text-xs font-bold">[2-HR EMERGENCY]</button>
+          <button onclick="runAiMacro('exam_prox')" class="px-2.5 py-1 border border-[#FFB800] text-[#FFB800] hover:bg-[#FFB800] hover:text-black text-xs font-bold">[EXAM PROXIMITY]</button>
+          <button onclick="runAiMacro('leak_autopsy')" class="px-2.5 py-1 border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black text-xs font-bold">[LEAK AUTOPSY]</button>
+          <button onclick="runAiMacro('next_move')" class="ml-auto px-3 py-1 bb-bar-green text-xs">ANALYZE NEXT MOVE &lt;GO&gt;</button>
+        </div>
+        <div id="full-ai-output" class="ai-output p-4 bg-black text-[#F0F0F0] text-xs leading-relaxed min-h-[380px] max-h-[560px] overflow-y-auto">
+          <div class="bb-muted">&gt; EИIGMA-0 QUANT AI CONSOLE READY.</div>
+          <div class="bb-muted">&gt; TYPE A QUESTION BELOW OR EXECUTE A MACRO TO RECEIVE YOUR TACTICAL BRIEFING.</div>
+        </div>
+        <form onsubmit="handleQuickAiAsk(event, 'full-ai-input')" class="flex border-t border-[#2A2A2A] bg-[#0A0A0A]">
+          <span class="px-3 py-2 bb-cyan font-bold text-xs">QUANT-AI&gt;</span>
+          <input type="text" id="full-ai-input" placeholder="Ask anything about your schedule, exam proximity, leaks, or next chapter..."
+            class="w-full bg-transparent text-[#F0F0F0] placeholder-[#555555] text-xs py-2 px-1 focus:outline-none" />
+          <button type="submit" class="bb-bar-cyan px-4 py-2 text-xs hover:opacity-90">TRANSMIT &lt;GO&gt;</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT ENGINE                                                   -->
+  <!-- =================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. EXACT EMBEDDED DATASETS (84 CHAPTERS, OVERRIDES, PW SCHEDULE, MOCKS)
+    // =========================================================================
+    const BASE_CHAPTERS = [
+      {"id":1,"name":"d & f Block","cls":12,"subj":"Chemistry","topics":"f-block elements ,Properties of D-block elements,Compounds of Transition metals","w1m":96,"w1a":4,"w1":100,"size":3,"prio":11.11,"adv":true},
+      {"id":2,"name":"Units & Dimensions","cls":11,"subj":"Physics","topics":"Dimensions,Units","w1m":60,"w1a":3,"w1":63,"size":2,"prio":10.5,"adv":true},
+      {"id":3,"name":"Dual Nature","cls":12,"subj":"Physics","topics":"Photoelectric Effect,Matter Waves","w1m":62,"w1a":1,"w1":63,"size":2,"prio":10.5,"adv":true},
+      {"id":4,"name":"3D Geometry","cls":12,"subj":"Mathematics","topics":"Line & plane,Direction cosines & ratios,Plane in space,Line in space,Basics of point in 3 dimension","w1m":151,"w1a":6,"w1":157,"size":5,"prio":10.47,"adv":true},
+      {"id":5,"name":"Vector Algebra","cls":12,"subj":"Mathematics","topics":"Product of 2 vectors ,Scalar triple product,Algebra of vectors,Vector triple product","w1m":102,"w1a":7,"w1":109,"size":4,"prio":9.08,"adv":true},
+      {"id":6,"name":"Area Under Curves","cls":12,"subj":"Mathematics","topics":"Area bounded by miscellaneous curves,Area bounded by two curves,Area of curve along axis","w1m":69,"w1a":4,"w1":73,"size":3,"prio":8.11,"adv":true},
+      {"id":7,"name":"Coordination Compounds","cls":12,"subj":"Chemistry","topics":"Werner's theory & Valence bond theory,Isomerism of coordination compounds,Terminology of coordination compounds,Crystal Field Theory,Carbonyl Compounds,Nomenclature","w1m":134,"w1a":8,"w1":142,"size":6,"prio":7.89,"adv":true},
+      {"id":8,"name":"Electrostatics","cls":12,"subj":"Physics","topics":"Electric Potential & Potential Energy,Electric Flux & Gauss Law,Electric Field & Electric Field Lines,Electric Charge & Coulomb's law,Electric Dipole","w1m":102,"w1a":9,"w1":111,"size":5,"prio":7.4,"adv":true},
+      {"id":9,"name":"Experimental Physics","cls":11,"subj":"Physics","topics":"Experimental Physics ","w1m":20,"w1a":1,"w1":21,"size":1,"prio":7.0,"adv":false},
+      {"id":10,"name":"Periodic Table","cls":11,"subj":"Chemistry","topics":"Periodic properties,Modern periodic table,Earlier attempts of periodic classification","w1m":61,"w1a":0,"w1":61,"size":3,"prio":6.78,"adv":true},
+      {"id":11,"name":"Haloalkanes & Haloarenes","cls":12,"subj":"Chemistry","topics":"Preparation & Properties of monohalides,Preparation & properties of aryl halides,Preparation & properties of geminal & vicinal dihalides","w1m":57,"w1a":4,"w1":61,"size":3,"prio":6.78,"adv":true},
+      {"id":12,"name":"Solutions","cls":12,"subj":"Chemistry","topics":"Colligative properties & abnormal molecular masses,Solubility & concentration of solutions,Vapor pressure & Raoult's law ,Henry's law","w1m":78,"w1a":3,"w1":81,"size":4,"prio":6.75,"adv":true},
+      {"id":13,"name":"Sets & Relations","cls":11,"subj":"Mathematics","topics":"Question on symmetric transitive & reflexive,Questions of venn diagram,Questions on number of relations & sets","w1m":56,"w1a":3,"w1":59,"size":3,"prio":6.56,"adv":true},
+      {"id":14,"name":"C&D","cls":12,"subj":"Mathematics","topics":"Continuity,Differentiability","w1m":37,"w1a":1,"w1":38,"size":2,"prio":6.33,"adv":true},
+      {"id":15,"name":"Magnetism & Current","cls":12,"subj":"Physics","topics":"Magnetic field,Motion of Charged particle in magnetic field,Biot-Savart's Law & Ampere's Circuital Law,Force & Torque on current carrying conductor ,Magnetic Dipole,Magnetic Moment","w1m":109,"w1a":3,"w1":112,"size":6,"prio":6.22,"adv":true},
+      {"id":16,"name":"Properties of Fluids","cls":11,"subj":"Physics","topics":"Efflux of liquid,Viscosity,Surface tension,Archimedes Principle,Hydrodynamics,Pressure & Thrust,Pascal's Law","w1m":115,"w1a":6,"w1":121,"size":7,"prio":5.76,"adv":false},
+      {"id":17,"name":"Thermodynamics","cls":11,"subj":"Physics","topics":"Heat Engine, Refrigerator & Second Law of Thermodynamics,Thermodynamic Systems,First Law of Thermodynamics,Thermodynamic Processes","w1m":68,"w1a":0,"w1":68,"size":4,"prio":5.67,"adv":true},
+      {"id":18,"name":"GOC","cls":11,"subj":"Chemistry","topics":"Electron displacement effects,Isomerism of Organic compounds,IUPAC Nomenclature,Classification of organic compounds,Qualitative analysis of organic compounds,Conjugation & Aromaticity,Quantitative analysis of organic compounds,Attacking reagents,Reaction intermediates,Purification of organic compounds","w1m":169,"w1a":1,"w1":170,"size":10,"prio":5.67,"adv":true},
+      {"id":19,"name":"Sequences & Series","cls":11,"subj":"Mathematics","topics":"Arithmetic Progression,Geometric Progression,Summation of Series,Mixed Question on AP & GP,Inequalities,Arithmetic Geometric progression,Means","w1m":112,"w1a":2,"w1":114,"size":7,"prio":5.43,"adv":false},
+      {"id":20,"name":"Motion in 2D","cls":11,"subj":"Physics","topics":"Projectile motion,Relative motion,Uniform circular motion","w1m":44,"w1a":4,"w1":48,"size":3,"prio":5.33,"adv":true},
+      {"id":21,"name":"Work, Energy, Power","cls":11,"subj":"Physics","topics":"Energy,Power,Circular motion,Work done","w1m":64,"w1a":0,"w1":64,"size":4,"prio":5.33,"adv":true},
+      {"id":22,"name":"Mole Concept","cls":11,"subj":"Chemistry","topics":"Quantitative measures in chemical equations,Mole concept,Concentration terms,Significant figures","w1m":62,"w1a":1,"w1":63,"size":4,"prio":5.25,"adv":true},
+      {"id":23,"name":"EMW","cls":12,"subj":"Physics","topics":"Electromagnetic Waves & Maxwell's equations,Electromagnetic Spectrum,X-Rays","w1m":44,"w1a":3,"w1":47,"size":3,"prio":5.22,"adv":true},
+      {"id":24,"name":"Chemical Equilibrium","cls":11,"subj":"Chemistry","topics":"Le chatelier's principle,Law of Mass action, Equilibrium Constant (Kc & Kp) & its Appn","w1m":31,"w1a":0,"w1":31,"size":2,"prio":5.17,"adv":true},
+      {"id":25,"name":"Atomic Physics","cls":12,"subj":"Physics","topics":"Bohr's Atomic Model,Atomic Spectrum,Atomic Structure,Atomic Models","w1m":56,"w1a":4,"w1":60,"size":4,"prio":5.0,"adv":true},
+      {"id":26,"name":"Current Electricity","cls":12,"subj":"Physics","topics":"Electric instruments,Electric Power & Heating effect of current,Resistance & Resistivity,Electric cell or battery,Combination of resistances,Wheatstones Bridge,Electric Current & Drift of Electrons,Kirchoff's Laws","w1m":117,"w1a":2,"w1":119,"size":8,"prio":4.96,"adv":true},
+      {"id":27,"name":"Determinants","cls":12,"subj":"Mathematics","topics":"Expansion of determinants,System of linear equations,Differentiation & Integration of determinants,Summation of determinants","w1m":55,"w1a":2,"w1":57,"size":4,"prio":4.75,"adv":true},
+      {"id":28,"name":"Amines","cls":12,"subj":"Chemistry","topics":"Preparation & Properties of Isocyanides,Preparation & Properties of amines,Preparation & properties of cyanides,Separation of mixture of amines,Preparation & properties of amides","w1m":66,"w1a":5,"w1":71,"size":5,"prio":4.73,"adv":true},
+      {"id":29,"name":"Differential Equations","cls":12,"subj":"Mathematics","topics":"Variable separable form,Applications of DE,Linear differential equation ,Formation of differential equation,Homogenous DE,Exact Forms","w1m":80,"w1a":4,"w1":84,"size":6,"prio":4.67,"adv":true},
+      {"id":30,"name":"Electrochemistry","cls":12,"subj":"Chemistry","topics":"Conductance & conductivity,Cells & electrode potential, Nernst equation,Types of half cells,Commercial cells & batteries,Corrosion,Concentration cell","w1m":77,"w1a":5,"w1":82,"size":6,"prio":4.56,"adv":true},
+      {"id":31,"name":"AC Circuits","cls":12,"subj":"Physics","topics":"Transformers,AC circuits,Alternating Current, Voltage & Power,Parallel AC Circuits","w1m":50,"w1a":4,"w1":54,"size":4,"prio":4.5,"adv":false},
+      {"id":32,"name":"Ray Optics","cls":12,"subj":"Physics","topics":"Optical Instruments,Reflection of Light from plane mirror,Critical angle and total internal reflection,Prism & dispersion of light,Lens Formula, Refraction of light from curved surface,Refraction of light from plane surface,Combination of Lens & Mirrrors,Mirror Formula, Reflection in Spherical Mirror","w1m":97,"w1a":8,"w1":105,"size":8,"prio":4.38,"adv":true},
+      {"id":33,"name":"Gravitation","cls":11,"subj":"Physics","topics":"Gravitational potential & potential energy,Gravitational field,Motion of Satellite,Acceleration due to gravity,Kepler laws,Newton's law of gravitation","w1m":74,"w1a":4,"w1":78,"size":6,"prio":4.33,"adv":true},
+      {"id":34,"name":"Waves Optics","cls":12,"subj":"Physics","topics":"Diffraction of Light,Interference of Light,Polarization of Light,Young's Double Slit Experiment ,Wave Theory & Wavefronts","w1m":59,"w1a":4,"w1":63,"size":5,"prio":4.2,"adv":true},
+      {"id":35,"name":"Thermodynamics (C)","cls":11,"subj":"Chemistry","topics":"Entropy & Second law of thermodynamics,Real Gases & Van der waal's equation,Kinetic theory of gases,First Law & Basic Fundamentals of Thermodynamics ,Laws of Thermochemistry & Enthalpy,Third law of thermodynamics,System & surrounding","w1m":85,"w1a":3,"w1":88,"size":7,"prio":4.19,"adv":true},
+      {"id":36,"name":"Chemical Bonding","cls":11,"subj":"Chemistry","topics":"Hybridisation & VSEPR Theory,Molecular Orbital Theory,Polarization,Ionic bond,Dipole moment,Properties of ionic components,Covalent & Co-ordinate Bonding,Van Der Waals Forces, Hydrogen Bonding & Metallic Bonding,Back Bonding","w1m":105,"w1a":6,"w1":111,"size":9,"prio":4.11,"adv":true},
+      {"id":37,"name":"Nuclear Physics","cls":12,"subj":"Physics","topics":"Radioactivity,Nuclear energy,Nuclear reactions ,Nuclear structure","w1m":47,"w1a":2,"w1":49,"size":4,"prio":4.08,"adv":true},
+      {"id":38,"name":"Statistics","cls":11,"subj":"Mathematics","topics":"Median ,Measures of dispersion,Mean square deviation,Relation b/w Variance & mean deviation","w1m":46,"w1a":3,"w1":49,"size":4,"prio":4.08,"adv":true},
+      {"id":39,"name":"Aldehydes & Ketones","cls":12,"subj":"Chemistry","topics":"Reactions for aldehydes,Method of preparation for both aldehydes & ketones,Chemical reactions for aldehydes & ketones,Method of preparation for aldehydes,Tests for aldehyde & ketones","w1m":57,"w1a":4,"w1":61,"size":5,"prio":4.07,"adv":true},
+      {"id":40,"name":"AOD","cls":12,"subj":"Mathematics","topics":"Maxima Minima,Tangent Normal,Monotonicity,Mean Value theorem,Rate measure error & approximation","w1m":56,"w1a":5,"w1":61,"size":5,"prio":4.07,"adv":false},
+      {"id":41,"name":"Chemical Kinetics","cls":12,"subj":"Chemistry","topics":"Rate law & rate constant,Rate of reaction,Integrated rate laws,Arrhenius theory,Methods to determine order of reaction ,Parallel & sequential rate laws","w1m":69,"w1a":4,"w1":73,"size":6,"prio":4.06,"adv":true},
+      {"id":42,"name":"Binomial Theorem","cls":11,"subj":"Mathematics","topics":"Terms of binomial expansion,Integral & fractional part of a number,Sum of series,Binomial theorem of negative index,Remainder & divisibility problems,Multinomial theorem,Series involving product of coefficients,Properties of binomial coefficients","w1m":95,"w1a":2,"w1":97,"size":8,"prio":4.04,"adv":false},
+      {"id":43,"name":"Complex Numbers","cls":11,"subj":"Mathematics","topics":"Conjugate, modulus & argument,Algebra of complex numbers ,Geometry of Complex numbers,Cube root of unity,Euler form & De Moivre theorem,Locus on distance formula","w1m":66,"w1a":6,"w1":72,"size":6,"prio":4.0,"adv":true},
+      {"id":44,"name":"Functions","cls":12,"subj":"Mathematics","topics":"Domain,Functional equation,Types of function ,Range,Number of Solutions,Inverse of a function,Composite,Definition of function","w1m":90,"w1a":5,"w1":95,"size":8,"prio":3.96,"adv":false},
+      {"id":45,"name":"Atomic Structure","cls":11,"subj":"Chemistry","topics":"Bohr's model ,Dual behaviour of matter & Heisenberg uncertainty principle,Quantum mechanical model ,Atomic mass & atomic size,Hydrogen spectrum,Electronic configuration,Atomic Models","w1m":79,"w1a":3,"w1":82,"size":7,"prio":3.9,"adv":true},
+      {"id":46,"name":"KTG","cls":11,"subj":"Physics","topics":"Pressure & Energy of gas,Speed of Gas,Degree of Freedom & Specific Heat,Gas Laws","w1m":46,"w1a":0,"w1":46,"size":4,"prio":3.83,"adv":false},
+      {"id":47,"name":"Laws of Motion","cls":11,"subj":"Physics","topics":"Frictional force,Newton's laws of motion,Equilibrium of Forces,Non-uniform Circular Motion,Spring Force","w1m":54,"w1a":1,"w1":55,"size":5,"prio":3.67,"adv":true},
+      {"id":48,"name":"Definite Integration","cls":12,"subj":"Mathematics","topics":"Properties of definite integration,Leibnitz rule of differentiation,Miscellaneous,Definite integration by substitution,Definite as limit by sum ,Definite integration by parts,Basic definite integrals,Definite integration integration by reduction formula,Walli's formula","w1m":95,"w1a":4,"w1":99,"size":9,"prio":3.67,"adv":true},
+      {"id":49,"name":"Rotational Motion","cls":11,"subj":"Physics","topics":"Angular momentum & Angular Impulse ,Rotational Kinematics,Moment of Inertia of rigid bodies,Torque,Combination of translation & rotation,Rolling without slipping,Collisions in rotations","w1m":72,"w1a":4,"w1":76,"size":7,"prio":3.62,"adv":true},
+      {"id":50,"name":"Semiconductors","cls":12,"subj":"Physics","topics":"Semiconductors ,Energy Bands in Solids,Junction Transistors,Diodes ,Logic gates,Special purpose diodes","w1m":65,"w1a":0,"w1":65,"size":6,"prio":3.61,"adv":false},
+      {"id":51,"name":"Matrices","cls":12,"subj":"Mathematics","topics":"Product of matrices,Formation & Basic of Matrix ,Inverse of a matrix,Basic algebra of matrices,Traces of a matrix,Adjoint & its properties,Symmetric & Skew Symmetric Matrices","w1m":71,"w1a":4,"w1":75,"size":7,"prio":3.57,"adv":true},
+      {"id":52,"name":"Quadratic Equations","cls":11,"subj":"Mathematics","topics":"Relation between roots & coefficients,Common roots,Location of roots,Graph & sign of quadratic,N degree equation","w1m":52,"w1a":1,"w1":53,"size":5,"prio":3.53,"adv":true},
+      {"id":53,"name":"Capacitance","cls":12,"subj":"Physics","topics":"Force & Energy stored in capacitor,Capacitance,Capacitors with Dielectric,Grouping of Capacitors,Charging & Discharging of capacitors","w1m":49,"w1a":2,"w1":51,"size":5,"prio":3.4,"adv":true},
+      {"id":54,"name":"Indefinite Integration","cls":12,"subj":"Mathematics","topics":"Integration by Substitution,Integration by parts,Miscellaneous,Integration using partial function","w1m":39,"w1a":0,"w1":39,"size":4,"prio":3.25,"adv":false},
+      {"id":55,"name":"Biomolecules","cls":12,"subj":"Chemistry","topics":"Nucleic Acids,Disaccharides & Polysaccharides,Carbohydrates,Proteins,Properties & preparation of amino acids,Preparation & reactions of glucose,Vitamins","w1m":65,"w1a":3,"w1":68,"size":7,"prio":3.24,"adv":true},
+      {"id":56,"name":"Motion in 1D","cls":11,"subj":"Physics","topics":"Uniform Motion,Non-Uniform Motion,Relative Motion,Motion under Gravity,Graphs of Motion in One Dimension,Rest & motion","w1m":56,"w1a":1,"w1":57,"size":6,"prio":3.17,"adv":true},
+      {"id":57,"name":"p-Block (G15-18)","cls":11,"subj":"Chemistry","topics":"Sulphur & its compounds ,Noble gases,Nitrogen & its compound,Phosphorus & its compound,Halogens & its compound,Oxygen & its compounds ","w1m":49,"w1a":7,"w1":56,"size":6,"prio":3.11,"adv":true},
+      {"id":58,"name":"Probability","cls":12,"subj":"Mathematics","topics":"Conditional Probability & Multiplication theorem,Classical definition of probabilty,Random variable & its probability distribution,Bernoulli's trial & binomial distribution,Independent Events ,Baye's theorem ,Total Probability,Addition & subtraction theorem,Geometric Probability","w1m":73,"w1a":7,"w1":80,"size":9,"prio":2.96,"adv":true},
+      {"id":59,"name":"Practical Chemistry","cls":12,"subj":"Chemistry","topics":"Preliminary tests,Identification of Basic Radicals,Radicals","w1m":25,"w1a":1,"w1":26,"size":3,"prio":2.89,"adv":true},
+      {"id":60,"name":"Limits","cls":11,"subj":"Mathematics","topics":"Trigonometric & Inverse Trigonometric limits,Exponential & logarithmic limits,Algebraic & rational limits,Existance of limits,Misc,Special forms","w1m":45,"w1a":7,"w1":52,"size":6,"prio":2.89,"adv":false},
+      {"id":61,"name":"Oscillations","cls":11,"subj":"Physics","topics":"Energy of Simple Harmonic Motion,Applications of SHM,Time Period & Frequency,Simple Harmonic Motion,Angular oscillations,Superposition of SHMs & Resonance","w1m":47,"w1a":4,"w1":51,"size":6,"prio":2.83,"adv":false},
+      {"id":62,"name":"EMI","cls":12,"subj":"Physics","topics":"Induced Electric Field,Inductance ,Magnetic flux, Faraday's & Lenz' law,Self & Mutual Inductance,Motional & Rotational EMF,LR Circuit,Quality & Power Factor ","w1m":54,"w1a":5,"w1":59,"size":7,"prio":2.81,"adv":false},
+      {"id":63,"name":"Math in Physics","cls":11,"subj":"Physics","topics":"Addition & Subtraction of Vectors,Errors of Measurement,Multiplication of Vectors,Fundamental of Vectors,Significant numbers","w1m":39,"w1a":3,"w1":42,"size":5,"prio":2.8,"adv":true},
+      {"id":64,"name":"Straight lines","cls":11,"subj":"Mathematics","topics":"Locus ,Concurrency & family of lines,Basic forms of straight line,Angle between lines,Angle bisector,Point & line,Coordinate system ,Position of a point,Pair of lines","w1m":67,"w1a":1,"w1":68,"size":9,"prio":2.52,"adv":false},
+      {"id":65,"name":"Hydrocarbon","cls":11,"subj":"Chemistry","topics":"Properties & Preparation of Alkanes,Properties & Preparation of Alkenes,Reaction of aromatic compounds,Reaction of alkenes,Reaction of akynes,Preparation & Properties of conjugate dienes,Reactions of alkanes,Preparation & properties of benzenes,Reactions of Benzene,Preparation & Reactions of cycloalkanes & cycloalkenes","w1m":74,"w1a":1,"w1":75,"size":10,"prio":2.5,"adv":true},
+      {"id":66,"name":"Ionic Equilibrium","cls":11,"subj":"Chemistry","topics":"Buffer solutions ,Theories of Acids & Bases,Solubilty,pH of solutions,Ionic product of water,Salt hydrolysis","w1m":40,"w1a":3,"w1":43,"size":6,"prio":2.39,"adv":true},
+      {"id":67,"name":"Hyperbola","cls":11,"subj":"Mathematics","topics":"Tangent to hyperbola ,Equation of hyperbola,Normal to hyperbola,Mixed questions of ellipse & hyperbola,Locus","w1m":35,"w1a":0,"w1":35,"size":5,"prio":2.33,"adv":false},
+      {"id":68,"name":"Alcohols, Phenols & Ethers","cls":12,"subj":"Chemistry","topics":"Preparation & Properties of alcohols,Reactions of alcohols,Reactions of phenol,Tests of aldehyde & ketones,Reactions of carbonyl compounds,Reactions of ether,Preparation of ethers,Properties of Phenol,Preparation of phenols,Dihydric alcohols","w1m":61,"w1a":8,"w1":69,"size":10,"prio":2.3,"adv":true},
+      {"id":69,"name":"Properties of Solids","cls":11,"subj":"Physics","topics":"Work Done in Stretching a wire,Young's Modulus and Breaking Stress,Elasticity,Bulk Modulus,Shearing stress,Young 's Modulus & Breaking Stress","w1m":41,"w1a":0,"w1":41,"size":6,"prio":2.28,"adv":false},
+      {"id":70,"name":"P & C","cls":11,"subj":"Mathematics","topics":"Combination,Selection of one or more item,Factorial,Arrangement under constraint,Division & distribution of distinct items,Circular permutation,Geometric permutation,Permutation ,Division of identical items,Summation of numbers ,Dearrangement ,Exponent of prime","w1m":78,"w1a":4,"w1":82,"size":12,"prio":2.28,"adv":true},
+      {"id":71,"name":"Thermal Properties","cls":11,"subj":"Physics","topics":"Calorimetry,Radiation,Conduction,Thermometry,Thermal Expansion","w1m":31,"w1a":3,"w1":34,"size":5,"prio":2.27,"adv":true},
+      {"id":72,"name":"Redox Reactions","cls":11,"subj":"Chemistry","topics":"Oxidation & Reduction reactions,Oxidation number,Balancing of redox reactions,Redox titration,Types of redox reactions,Equivalence concept","w1m":35,"w1a":5,"w1":40,"size":6,"prio":2.22,"adv":false},
+      {"id":73,"name":"Magnetic Properties","cls":12,"subj":"Physics","topics":"Magnetism & properties of magnet,Magnetic materials & their properties,Earth's magnetic field","w1m":19,"w1a":0,"w1":19,"size":3,"prio":2.11,"adv":true},
+      {"id":74,"name":"Carboxylic Acids","cls":12,"subj":"Chemistry","topics":"Reactions involving acid group ,Preparation & properties of carboxylic acids,Reaction involving cleavage of -OH Group,Preparation & Properties of Acid Derivatives","w1m":19,"w1a":6,"w1":25,"size":4,"prio":2.08,"adv":true},
+      {"id":75,"name":"Waves & Sound","cls":11,"subj":"Physics","topics":"Vibration of Air Column,Beats,Interference & Superposition of Waves ,Travelling Waves,Vibration of String,Doppler's Effect ,Speed of sound waves,Basics of mechanical waves","w1m":41,"w1a":7,"w1":48,"size":8,"prio":2.0,"adv":false},
+      {"id":76,"name":"p-Block(G13-14)","cls":11,"subj":"Chemistry","topics":"Aluminium & Its Compounds,Silicon & its compounds,Carbon & its compunds,Tin & lead containing compounds,Boron & its compounds","w1m":27,"w1a":1,"w1":28,"size":5,"prio":1.87,"adv":true},
+      {"id":77,"name":"Ellipse","cls":11,"subj":"Mathematics","topics":"Equation of Ellipse ,Tangent to ellipse,Normal to ellipse,Common tangent,Line & ellipse,Auxillary circle,Chord with given middle point","w1m":36,"w1a":3,"w1":39,"size":7,"prio":1.86,"adv":false},
+      {"id":78,"name":"COM & Collision","cls":11,"subj":"Physics","topics":"Momemtum,Collisions,Motion of centre of mass,COM of discrete particles,COM of continuous mass distribution,Impulse,Variable mass system","w1m":32,"w1a":4,"w1":36,"size":7,"prio":1.71,"adv":true},
+      {"id":79,"name":"ITF","cls":12,"subj":"Mathematics","topics":"Principal value & basics,Conversing one ITF to other ITF,Multiple angles,T inverse T property,Sum & difference of angles,Infinite Series","w1m":27,"w1a":2,"w1":29,"size":6,"prio":1.61,"adv":false},
+      {"id":80,"name":"Circles","cls":11,"subj":"Mathematics","topics":"Gen eqn of 2nd deg curve,Line and circle,Family of circle,Tangent of circle,Locus,Equation of circle & its intercept,Common tangents,Common chord,Position of point,Pair of tangents,Chord with given middle point","w1m":49,"w1a":2,"w1":51,"size":11,"prio":1.55,"adv":false},
+      {"id":81,"name":"Parabola","cls":11,"subj":"Mathematics","topics":"Normal to parabola,Gen eqn of 2nd eqn curve,Line & parabola,Standard equation parabola,Pair of tangents,Tangent to parabola,Common tangent,Chord of parabola,Chord of contact,Chord with given middle point","w1m":42,"w1a":3,"w1":45,"size":10,"prio":1.5,"adv":false},
+      {"id":82,"name":"Differentiation","cls":12,"subj":"Mathematics","topics":"Differentiation of composite functions,Higher order derivatives,Logarithmic,Functional equation","w1m":17,"w1a":1,"w1":18,"size":4,"prio":1.5,"adv":true},
+      {"id":83,"name":"Trigonometry","cls":11,"subj":"Mathematics","topics":"Basic Identities & T Ratios,Sum & Difference & multiple angle formula,Transformation formulas,Trigonometric series,T-values of multiple & sub Multiple angles,Trigonometric equation","w1m":13,"w1a":5,"w1":18,"size":6,"prio":1.0,"adv":true},
+      {"id":84,"name":"Basic Math","cls":11,"subj":"Mathematics","topics":"Inequalities,Logarithms","w1m":4,"w1a":1,"w1":5,"size":2,"prio":0.83,"adv":false}
+    ];
+
+    const PW_SCHEDULE = {
+      "2026-11-30": [
+        { subj: "Physics", title: "Electrostatic Potential and Capacitance (Lec 4)" },
+        { subj: "Chemistry", title: "Structure of Atom (Lec 3 · MIP)" },
+        { subj: "Mathematics", title: "Three Dimensional Geometry (Lec 2 · MIC)" }
+      ],
+      "2026-12-01": [
+        { subj: "Physics", title: "Gravitation (Lec 1 · MIC)" },
+        { subj: "Chemistry", title: "Redox Reaction (Lec 1 · MIC)" },
+        { subj: "Mathematics", title: "Three Dimensional Geometry (Lec 3 · MIP)" }
+      ],
+      "2026-12-02": [
+        { subj: "Physics", title: "Gravitation (Lec 2 · MIC)" },
+        { subj: "Chemistry", title: "Redox Reaction (Lec 2 · MIP)" },
+        { subj: "Mathematics", title: "Sets Relations (Lec 1 · MIC)" }
+      ],
+      "2026-12-03": [
+        { subj: "Physics", title: "Current Electricity (Lec 1 · MIC)" },
+        { subj: "Chemistry", title: "IUPAC Naming (Lec 1 · MIC)" },
+        { subj: "Mathematics", title: "Sets Relations (Lec 2 · MIP)" }
+      ],
+      "2026-12-04": [
+        { subj: "Physics", title: "Current Electricity (Lec 2 · MIC)" },
+        { subj: "Chemistry", title: "IUPAC Naming (Lec 2 · MIC)" },
+        { subj: "Mathematics", title: "Functions (Lec 1 · MIC)" }
+      ],
+      "2026-12-07": [
+        { subj: "Physics", title: "Current Electricity (Lec 3 · MIC)" },
+        { subj: "Chemistry", title: "IUPAC Naming (Lec 3 · MIP)" },
+        { subj: "Mathematics", title: "Functions (Lec 2 · MIC)" }
+      ],
+      "2026-12-08": [
+        { subj: "Physics", title: "Current Electricity (Lec 4 · MIC)" },
+        { subj: "Chemistry", title: "General Organic Chemistry (Lec 1 · MIC)" },
+        { subj: "Mathematics", title: "Functions (Lec 3 · MIP)" }
+      ],
+      "2026-12-09": [
+        { subj: "Physics", title: "Moving Charges and Magnetism (Lec 1 · MIC)" },
+        { subj: "Chemistry", title: "General Organic Chemistry (Lec 2 · MIC)" },
+        { subj: "Mathematics", title: "Inverse Trigonometric Functions (Lec 1 · MIC)" }
+      ],
+      "2026-12-10": [
+        { subj: "Physics", title: "Moving Charges and Magnetism (Lec 2 · MIC)" },
+        { subj: "Chemistry", title: "General Organic Chemistry (Lec 3 · MIC)" },
+        { subj: "Mathematics", title: "Inverse Trigonometric Functions (Lec 2 · MIP)" }
+      ],
+      "2026-12-11": [
+        { subj: "Physics", title: "Moving Charges and Magnetism (Lec 3)" },
+        { subj: "Chemistry", title: "General Organic Chemistry (Lec 4 · MIP)" },
+        { subj: "Mathematics", title: "Limit, Continuity and Differentiability (Lec 1 · MIC)" }
+      ],
+      "2026-12-12": [
+        { subj: "Physics", title: "Moving Charges and Magnetism (Lec 4)" },
+        { subj: "Chemistry", title: "Isomerism (Lec 1 · MIC)" }
+      ],
+      "2026-12-14": [
+        { subj: "Physics", title: "Magnetism and Matter (Lec 1)" },
+        { subj: "Chemistry", title: "Isomerism (Lec 2 · MIC)" },
+        { subj: "Mathematics", title: "Limit, Continuity and Differentiability (Lec 2 · MIC)" }
+      ],
+      "2026-12-15": [
+        { subj: "Physics", title: "Electromagnetic Induction (Lec 1)" },
+        { subj: "Chemistry", title: "Isomerism (Lec 3 · MIC)" },
+        { subj: "Mathematics", title: "Limit, Continuity and Differentiability (Lec 3 · MIP)" }
+      ],
+      "2026-12-16": [
+        { subj: "Physics", title: "Electromagnetic Induction (Lec 2)" },
+        { subj: "Chemistry", title: "Isomerism (Lec 4 · MIP)" },
+        { subj: "Mathematics", title: "Method of Differentiation (Lec 1 · MIC)" }
+      ],
+      "2026-12-17": [
+        { subj: "Physics", title: "Electromagnetic Induction (Lec 3)" },
+        { subj: "Chemistry", title: "Hydrocarbon (Lec 1 · MIC)" },
+        { subj: "Mathematics", title: "Method of Differentiation (Lec 2 · MIP)" }
+      ],
+      "2026-12-18": [
+        { subj: "Physics", title: "Alternating Current (Lec 1)" },
+        { subj: "Chemistry", title: "Hydrocarbon (Lec 2 · MIC)" },
+        { subj: "Mathematics", title: "Application of Derivatives (Lec 1 · MIC)" }
+      ],
+      "2026-12-19": [
+        { subj: "Physics", title: "Alternating Current (Lec 2)" },
+        { subj: "Chemistry", title: "Hydrocarbon (Lec 3 · MIC)" }
+      ],
+      "2026-12-21": [
+        { subj: "Physics", title: "Electromagnetic Waves (Lec 1)" },
+        { subj: "Chemistry", title: "Hydrocarbon (Lec 4 · MIP)" },
+        { subj: "Mathematics", title: "Application of Derivatives (Lec 2 · MIP)" }
+      ],
+      "2026-12-22": [
+        { subj: "Physics", title: "Ray Optics and Optical Instruments (Lec 1)" },
+        { subj: "Chemistry", title: "Haloalkanes and Haloarenes (Lec 1 · MIC)" },
+        { subj: "Mathematics", title: "Definite Integration (Lec 1 · MIC)" }
+      ],
+      "2026-12-23": [
+        { subj: "Physics", title: "Ray Optics and Optical Instruments (Lec 2)" },
+        { subj: "Chemistry", title: "Haloalkanes and Haloarenes (Lec 2 · MIC)" },
+        { subj: "Mathematics", title: "Definite Integration (Lec 2 · MIP)" }
+      ],
+      "2026-12-24": [
+        { subj: "Physics", title: "Ray Optics and Optical Instruments (Lec 3)" },
+        { subj: "Chemistry", title: "Haloalkanes and Haloarenes (Lec 3 · MIP)" },
+        { subj: "Mathematics", title: "Indefinite Integration (Lec 1 · MIC)" }
+      ],
+      "2026-12-26": [
+        { subj: "Physics", title: "Ray Optics and Optical Instruments (Lec 4)" },
+        { subj: "Chemistry", title: "Alcohols, Phenols and Ethers (Lec 1 · MIC)" }
+      ],
+      "2026-12-28": [
+        { subj: "Physics", title: "Wave Optics (Lec 1 · MIC)" },
+        { subj: "Chemistry", title: "Alcohols, Phenols and Ethers (Lec 2 · MIC)" },
+        { subj: "Mathematics", title: "Indefinite Integration (Lec 2 · MIC)" }
+      ],
+      "2026-12-29": [
+        { subj: "Physics", title: "Wave Optics (Lec 2 · MIC)" },
+        { subj: "Chemistry", title: "Alcohols, Phenols and Ethers (Lec 3 · MIP)" },
+        { subj: "Mathematics", title: "Indefinite Integration (Lec 3 · MIP)" }
+      ],
+      "2026-12-30": [
+        { subj: "Physics", title: "Dual Nature of Radiation and Matter (Lec 1 · MIC)" },
+        { subj: "Chemistry", title: "Aldehydes, Ketones and Carboxylic Acids (Lec 1 · MIC)" },
+        { subj: "Mathematics", title: "Application of Integrals (Lec 1 · MIC)" }
+      ],
+      "2026-12-31": [
+        { subj: "Physics", title: "Dual Nature of Radiation and Matter (Lec 2 · MIC)" },
+        { subj: "Chemistry", title: "Aldehydes, Ketones and Carboxylic Acids (Lec 2 · MIC)" },
+        { subj: "Mathematics", title: "Application of Integrals (Lec 2 · MIC)" }
+      ],
+      "2027-01-02": [
+        { subj: "Physics", title: "Atoms (Lec 1 · MIC)" },
+        { subj: "Chemistry", title: "Aldehydes, Ketones and Carboxylic Acids (Lec 3 · MIP)" }
+      ],
+      "2027-01-04": [
+        { subj: "Physics", title: "Atoms (Lec 2)" },
+        { subj: "Chemistry", title: "Amines (Lec 1 · MIC)" },
+        { subj: "Mathematics", title: "Application of Integrals (Lec 3 · MIP)" }
+      ],
+      "2027-01-05": [
+        { subj: "Physics", title: "Nuclei (Lec 1 · MIC)" },
+        { subj: "Chemistry", title: "Amines (Lec 2 · MIP)" },
+        { subj: "Mathematics", title: "Differential Equation (Lec 1 · MIC)" }
+      ],
+      "2027-01-06": [
+        { subj: "Physics", title: "Nuclei (Lec 2)" },
+        { subj: "Chemistry", title: "Biomolecules (Lec 1)" },
+        { subj: "Mathematics", title: "Differential Equation (Lec 2 · MIP)" }
+      ],
+      "2027-01-07": [
+        { subj: "Physics", title: "Semiconductor Electronics (Lec 1 · MIC)" },
+        { subj: "Chemistry", title: "Purification Methods (Lec 1 · MIC)" },
+        { subj: "Mathematics", title: "Probability (Lec 1 · MIC)" }
+      ],
+      "2027-01-08": [
+        { subj: "Physics", title: "Semiconductor Electronics (Lec 2 · MIC)" },
+        { subj: "Mathematics", title: "Probability (Lec 2 · MIP)" }
+      ],
+      "2027-01-09": [
+        { subj: "Physics", title: "Semiconductor Electronics (Lec 3 · MIC)" }
+      ]
+    };
+
+    const INITIAL_OVERRIDES = {
+      "Units & Dimensions": { status: "known", studied: "2026-11-22", revDate: "2026-11-27", stars: 1, acc: 77.78 },
+      "Sets & Relations":   { status: "known", studied: "2026-11-22", revDate: "2026-11-27", stars: 1, acc: null },
+      "Mole Concept":       { status: "known", studied: "2026-11-22", revDate: "2026-11-27", stars: 1, acc: 100 },
+      "Experimental Physics": { status: "known", studied: "2026-11-23", revDate: "2026-11-28", stars: 1, acc: null },
+      "Atomic Structure":   { status: "known", studied: "2026-11-23", revDate: "2026-11-28", stars: 1, acc: 50 },
+      "Quadratic Equations":{ status: "known", studied: "2026-11-23", revDate: "2026-11-28", stars: 0, acc: 100 },
+      "Periodic Table":     { status: "known", studied: "2026-11-24", revDate: "2026-11-28", stars: 0, acc: 75 },
+      "Motion in 1D":       { status: "known", studied: "2026-11-24", revDate: "2026-11-28", stars: 1, acc: 88.24 },
+      "P & C":              { status: "known", studied: "2026-11-24", revDate: "2026-11-29", stars: 1, acc: 0 },
+      "Motion in 2D":       { status: "known", studied: "2026-11-25", revDate: "2026-11-30", stars: 1, acc: 100 },
+      "Chemical Bonding":   { status: "known", studied: "2026-11-25", revDate: "2026-11-30", stars: 0, acc: 75 },
+      "Binomial Theorem":   { status: "known", studied: "2026-11-25", revDate: "2026-11-30", stars: 1, acc: null },
+      "Work, Energy, Power":{ status: "known", studied: "2026-11-27", revDate: "2026-12-02", stars: 1, acc: 69.97 },
+      "Chemical Equilibrium": { status: "known", studied: "2026-11-27", revDate: "2026-12-02", stars: 1, acc: 0 },
+      "Complex Numbers":    { status: "known", studied: "2026-11-27", revDate: "2026-12-02", stars: 0, acc: 0 },
+      "Electrostatics":     { status: "unknown", studied: null, revDate: null, stars: 0, acc: 80 },
+      "Chemical Kinetics":  { status: "unknown", studied: null, revDate: null, stars: 0, acc: 100 },
+      "Determinants":       { status: "unknown", studied: null, revDate: null, stars: 0, acc: 100 }
+    };
+
+    const INITIAL_DAILY_SCORES = [
+      { date: "2026-11-20", score: 0, goal: 4 },
+      { date: "2026-11-21", score: 0, goal: 8 },
+      { date: "2026-11-22", score: 45, goal: 12 },
+      { date: "2026-11-23", score: 58, goal: 16 },
+      { date: "2026-11-24", score: 69, goal: 20 },
+      { date: "2026-11-25", score: 24, goal: 23 },
+      { date: "2026-11-26", score: 59, goal: 28 },
+      { date: "2026-11-27", score: 21, goal: 32 },
+      { date: "2026-11-28", score: null, goal: 36 },
+      { date: "2026-11-29", score: null, goal: 40 },
+      { date: "2026-11-30", score: null, goal: 44 },
+      { date: "2026-12-01", score: null, goal: 48 },
+      { date: "2026-12-02", score: null, goal: 52 },
+      { date: "2026-12-03", score: null, goal: 56 },
+      { date: "2026-12-04", score: null, goal: 60 },
+      { date: "2026-12-05", score: null, goal: 64 },
+      { date: "2026-12-06", score: null, goal: 68 },
+      { date: "2026-12-07", score: null, goal: 72 },
+      { date: "2026-12-08", score: null, goal: 76 },
+      { date: "2026-12-09", score: null, goal: 80 }
+    ];
+
+    const INITIAL_MOCKS = [
+      { id: "lvl0", name: "LvL 0", date: "2026-11-27", goal: 75, score: 60, leakTag: "" },
+      { id: "jrts2", name: "JRTS-2", date: "2026-11-29", goal: 100, score: null, leakTag: "" },
+      { id: "lvl1", name: "LvL 1", date: "2026-12-05", goal: 125, score: null, leakTag: "" },
+      { id: "jrts3", name: "JRTS-3", date: "2026-12-13", goal: 150, score: null, leakTag: "" },
+      { id: "lvl2", name: "LvL 2", date: "2026-12-21", goal: 200, score: null, leakTag: "" },
+      { id: "lvl3", name: "LvL 3", date: "2027-01-05", goal: 225, score: null, leakTag: "" },
+      { id: "lvl4", name: "LvL 4", date: "2027-01-15", goal: 250, score: null, leakTag: "" }
+    ];
+
+    const DEFAULT_GCAL_CONFIG = {
+      dayStart: "07:00",
+      dayEnd: "23:00",
+      breakMins: 10,
+      pwTimes: {
+        Physics:     { start: "16:00", end: "17:45" },
+        Chemistry:   { start: "18:00", end: "19:45" },
+        Mathematics: { start: "20:00", end: "21:45" }
+      },
+      includePwInIcs: false,
+      autoBlockMocks: true
+    };
+
+    const STORAGE_KEY = "enigma0_bloomberg_tui_v1";
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================================
+    function getClampedTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const iso = `${y}-${m}-${d}`;
+      if (iso < "2026-11-22") return "2026-12-01";
+      if (iso > "2027-01-15") return "2027-01-15";
+      return iso;
+    }
+
+    let appState = {};
+
+    function buildFreshState() {
+      const chapters = BASE_CHAPTERS.map(ch => {
+        const ov = INITIAL_OVERRIDES[ch.name];
+        return {
+          ...ch,
+          status: ov ? ov.status : "unstudied",
+          studied: ov ? ov.studied : null,
+          revDate: ov ? ov.revDate : null,
+          stars: ov ? ov.stars : 0,
+          acc: ov ? ov.acc : null
+        };
+      });
+      return {
+        simDate: getClampedTodayISO(),
+        activeView: "term",
+        chapters,
+        dailyScores: JSON.parse(JSON.stringify(INITIAL_DAILY_SCORES)),
+        mocks: JSON.parse(JSON.stringify(INITIAL_MOCKS)),
+        checkedTopics: {},
+        chapterNotes: {},
+        actualMinsByDate: {},
+        floorDoneByDate: {},   // { "2026-12-01": { "floorKey": true } }
+        execLogByDate: {},     // { "2026-12-01": [ { time, chapter, action, acc, note } ] }
+        gcalConfig: JSON.parse(JSON.stringify(DEFAULT_GCAL_CONFIG)),
+        gcalTaskOverrides: {},
+        autoThink: true,
+        customApiKey: "",
+        apiModel: "gemini-3-flash-preview",
+        lastAiResponse: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.chapters) && parsed.chapters.length === 84) {
+            appState = { ...buildFreshState(), ...parsed };
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("State load fallback:", e);
+      }
+      appState = buildFreshState();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("LocalStorage save error:", e);
+      }
+    }
+
+    // =========================================================================
+    // 3. CORE MATH ENGINE (E0 & EBBINGHAUS SRS)
+    // =========================================================================
+    function getUrgencyMultiplier(ch) {
+      if (ch.status === "known") {
+        if (ch.acc !== null && ch.acc < 60) return 1.35;
+        if (ch.acc === null) return 1.10;
+        return 0.35;
+      }
+      if (ch.status === "unknown") return 0.85;
+      return 1.00;
+    }
+
+    function computeE0(ch) {
+      return +(ch.prio * (ch.adv ? 1.15 : 1.0) * getUrgencyMultiplier(ch)).toFixed(2);
+    }
+
+    function getNextSrsInterval(stars) {
+      if (stars <= 1) return 3;
+      if (stars === 2) return 7;
+      if (stars === 3) return 15;
+      return 30;
+    }
+
+    function addDays(isoDate, days) {
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      dt.setUTCDate(dt.getUTCDate() + days);
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function diffDays(dateA, dateB) {
+      const [y1, m1, d1] = dateA.split("-").map(Number);
+      const [y2, m2, d2] = dateB.split("-").map(Number);
+      return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "--";
+      const [y, m, d] = iso.split("-").map(Number);
+      const mos = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+      return `${String(d).padStart(2,"0")} ${mos[m-1]}`;
+    }
+
+    function timeStrToMins(hhmm) {
+      const [h, m] = (hhmm || "00:00").split(":").map(Number);
+      return h * 60 + (m || 0);
+    }
+
+    function minsToTimeStr(mins) {
+      const c = Math.max(0, Math.min(1439, Math.round(mins)));
+      return `${String(Math.floor(c / 60)).padStart(2, "0")}:${String(c % 60).padStart(2, "0")}`;
+    }
+
+    function getSubjTag(subj) {
+      if (subj === "Physics") return `<span class="px-1 bg-[#003344] text-[#00E5FF] font-bold">PHY</span>`;
+      if (subj === "Chemistry") return `<span class="px-1 bg-[#330033] text-[#E879F9] font-bold">CHM</span>`;
+      if (subj === "Mathematics") return `<span class="px-1 bg-[#332200] text-[#FFB800] font-bold">MTH</span>`;
+      return `<span class="px-1 bg-[#330000] text-[#FF3333] font-bold">EXM</span>`;
+    }
+
+    function showToast(msg, tone = "amber") {
+      const c = document.getElementById("toast-container");
+      const cls = {
+        amber: "border-[#FF9900] text-[#FF9900]",
+        green: "border-[#00FF66] text-[#00FF66]",
+        cyan: "border-[#00E5FF] text-[#00E5FF]",
+        red: "border-[#FF3333] text-[#FF3333]"
+      }[tone] || "border-[#FF9900] text-[#FF9900]";
+      const el = document.createElement("div");
+      el.className = `bg-black border ${cls} px-3 py-1.5 text-[11px] font-bold uppercase shadow-lg`;
+      el.textContent = `> ${msg}`;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // =========================================================================
+    // 4. EXAM-PROXIMITY BARE MINIMUM ENGINE
+    // =========================================================================
+    function computeBareMinimumEngine(simDate) {
+      const upcomingMock = appState.mocks.find(m => m.date >= simDate) || appState.mocks[appState.mocks.length - 1];
+      const daysToMock = upcomingMock ? diffDays(simDate, upcomingMock.date) : 99;
+
+      const rescueLeaks = appState.chapters
+        .filter(c => c.status === "known" && c.acc !== null && c.acc < 60)
+        .map(c => ({ ...c, e0: computeE0(c) }))
+        .sort((a, b) => b.e0 - a.e0);
+
+      const rescueAndUnver = appState.chapters
+        .filter(c => c.status === "known" && (c.acc === null || c.acc < 60))
+        .map(c => ({ ...c, e0: computeE0(c) }))
+        .sort((a, b) => b.e0 - a.e0);
+
+      const unstudied = appState.chapters
+        .filter(c => c.status === "unstudied")
+        .map(c => ({ ...c, e0: computeE0(c) }))
+        .sort((a, b) => b.e0 - a.e0);
+
+      const unknownReady = appState.chapters
+        .filter(c => c.status === "unknown")
+        .map(c => ({ ...c, e0: computeE0(c) }))
+        .sort((a, b) => b.e0 - a.e0);
+
+      const dueSrs = appState.chapters
+        .filter(c => c.status === "known" && c.revDate && c.revDate <= simDate)
+        .map(c => ({ ...c, e0: computeE0(c) }))
+        .sort((a, b) => a.revDate.localeCompare(b.revDate) || b.prio - a.prio);
+
+      let tier = "BUILD PHASE";
+      let tierTone = "green";
+      let floorItems = [];
+      const doneMap = appState.floorDoneByDate[simDate] || {};
+
+      if (daysToMock === 0) {
+        tier = "T-0 EXAM DAY [NEW CHAPTERS LOCKED]";
+        tierTone = "red";
+        floorItems.push({
+          key: `mock_${upcomingMock.id}`,
+          kind: "mock",
+          title: `TAKE MOCK: ${upcomingMock.name} (GOAL ${upcomingMock.goal}/300)`,
+          subj: "Exam",
+          mins: 180,
+          done: upcomingMock.score !== null,
+          mockId: upcomingMock.id
+        });
+        floorItems.push({
+          key: `sweep_${simDate}`,
+          kind: "sweep",
+          title: "20m HIGH-YIELD FORMULA & ERROR-LOG SWEEP",
+          subj: "Exam",
+          mins: 20,
+          done: !!doneMap[`sweep_${simDate}`]
+        });
+      } else if (daysToMock >= 1 && daysToMock <= 2) {
+        tier = `T-${daysToMock} CRITICAL PROXIMITY [TAPER ACTIVE]`;
+        tierTone = "red";
+        rescueLeaks.slice(0, 2).forEach(ch => {
+          floorItems.push({
+            key: `rescue_${ch.id}`,
+            kind: "rescue",
+            chap: ch,
+            title: `RESCUE LEAK (${ch.acc}%): ${ch.name}`,
+            subj: ch.subj,
+            mins: 40,
+            done: !!doneMap[`rescue_${ch.id}`]
+          });
+        });
+        dueSrs.forEach(ch => {
+          floorItems.push({
+            key: `srs_${ch.id}`,
+            kind: "srs",
+            chap: ch,
+            title: `SRS REVIEW (${ch.stars}★): ${ch.name}`,
+            subj: ch.subj,
+            mins: 25,
+            done: !!doneMap[`srs_${ch.id}`]
+          });
+        });
+        floorItems.push({
+          key: `recall_${simDate}`,
+          kind: "sweep",
+          title: "15m RAPID FORMULA RECALL (KNOWN CHAPTERS)",
+          subj: "Exam",
+          mins: 15,
+          done: !!doneMap[`recall_${simDate}`]
+        });
+      } else if (daysToMock >= 3 && daysToMock <= 5) {
+        tier = `T-${daysToMock} HIGH ALERT [PRE-MOCK PUSH]`;
+        tierTone = "amber";
+        rescueAndUnver.slice(0, 2).forEach(ch => {
+          floorItems.push({
+            key: `rescue_${ch.id}`,
+            kind: "rescue",
+            chap: ch,
+            title: `${ch.acc === null ? "DIAGNOSTIC" : `RESCUE (${ch.acc}%)`}: ${ch.name}`,
+            subj: ch.subj,
+            mins: 40,
+            done: !!doneMap[`rescue_${ch.id}`]
+          });
+        });
+        if (unstudied[0]) {
+          const ch = unstudied[0];
+          floorItems.push({
+            key: `sprint_${ch.id}`,
+            kind: "sprint",
+            chap: ch,
+            title: `TOP E0 SPRINT (${ch.e0}): ${ch.name}`,
+            subj: ch.subj,
+            mins: Math.max(45, Math.round((ch.size * 0.65 * 60) / 5) * 5),
+            done: !!doneMap[`sprint_${ch.id}`]
+          });
+        }
+        dueSrs.slice(0, 3).forEach(ch => {
+          floorItems.push({
+            key: `srs_${ch.id}`,
+            kind: "srs",
+            chap: ch,
+            title: `SRS REVIEW (${ch.stars}★): ${ch.name}`,
+            subj: ch.subj,
+            mins: 25,
+            done: !!doneMap[`srs_${ch.id}`]
+          });
+        });
+      } else {
+        tier = `T-${daysToMock} BUILD PHASE [FULL OFFENSE]`;
+        tierTone = "green";
+        if (rescueAndUnver[0]) {
+          const ch = rescueAndUnver[0];
+          floorItems.push({
+            key: `rescue_${ch.id}`,
+            kind: "rescue",
+            chap: ch,
+            title: `${ch.acc === null ? "DIAGNOSTIC" : `RESCUE (${ch.acc}%)`}: ${ch.name}`,
+            subj: ch.subj,
+            mins: 40,
+            done: !!doneMap[`rescue_${ch.id}`]
+          });
+        }
+        if (unstudied[0]) {
+          const ch = unstudied[0];
+          floorItems.push({
+            key: `sprint_${ch.id}`,
+            kind: "sprint",
+            chap: ch,
+            title: `TOP E0 SPRINT (${ch.e0}): ${ch.name}`,
+            subj: ch.subj,
+            mins: Math.max(45, Math.round((ch.size * 0.65 * 60) / 5) * 5),
+            done: !!doneMap[`sprint_${ch.id}`]
+          });
+        }
+        if (unknownReady[0]) {
+          const ch = unknownReady[0];
+          floorItems.push({
+            key: `promote_${ch.id}`,
+            kind: "promote",
+            chap: ch,
+            title: `PROMOTE UNKNOWN (${ch.acc}%): ${ch.name}`,
+            subj: ch.subj,
+            mins: 35,
+            done: !!doneMap[`promote_${ch.id}`]
+          });
+        }
+        dueSrs.slice(0, 3).forEach(ch => {
+          floorItems.push({
+            key: `srs_${ch.id}`,
+            kind: "srs",
+            chap: ch,
+            title: `SRS REVIEW (${ch.stars}★): ${ch.name}`,
+            subj: ch.subj,
+            mins: 25,
+            done: !!doneMap[`srs_${ch.id}`]
+          });
+        });
+      }
+
+      const doneCount = floorItems.filter(i => i.done).length;
+      const totalCount = floorItems.length;
+      const floorMins = floorItems.reduce((s, i) => s + i.mins, 0);
+
+      let statusLabel = "FLOOR BREACHED";
+      let statusTone = "red";
+      if (totalCount > 0 && doneCount === totalCount) {
+        statusLabel = "FLOOR SECURED";
+        statusTone = "green";
+      } else if (doneCount > 0) {
+        statusLabel = "IN PROGRESS";
+        statusTone = "amber";
+      }
+
+      // PW Live hours today
+      const pwToday = PW_SCHEDULE[simDate] || [];
+      const cfg = appState.gcalConfig || DEFAULT_GCAL_CONFIG;
+      const pwMins = pwToday.reduce((sum, lec) => {
+        const slot = cfg.pwTimes[lec.subj] || { start: "16:00", end: "17:45" };
+        return sum + Math.max(0, timeStrToMins(slot.end) - timeStrToMins(slot.start));
+      }, 0);
+
+      return {
+        upcomingMock,
+        daysToMock,
+        tier,
+        tierTone,
+        floorItems,
+        doneCount,
+        totalCount,
+        floorMins,
+        pwMins,
+        statusLabel,
+        statusTone,
+        rescueAndUnver,
+        unstudied,
+        unknownReady,
+        dueSrs
+      };
+    }
+
+    // =========================================================================
+    // 5. CONFLICT-FREE SCHEDULER & .ICS GENERATOR
+    // =========================================================================
+    function computeConflictFreeSchedule(simDate) {
+      const cfg = appState.gcalConfig || DEFAULT_GCAL_CONFIG;
+      const dayStart = timeStrToMins(cfg.dayStart || "07:00");
+      const dayEnd = Math.max(dayStart + 60, timeStrToMins(cfg.dayEnd || "23:00"));
+      const breakMins = Math.max(0, parseInt(cfg.breakMins, 10) || 0);
+
+      const lockedEvents = [];
+      (PW_SCHEDULE[simDate] || []).forEach((lec, idx) => {
+        const slot = (cfg.pwTimes && cfg.pwTimes[lec.subj]) || DEFAULT_GCAL_CONFIG.pwTimes[lec.subj];
+        const s = timeStrToMins(slot.start);
+        const e = timeStrToMins(slot.end);
+        if (e > s) {
+          lockedEvents.push({
+            type: "pw",
+            id: `pw_${simDate}_${idx}`,
+            subj: lec.subj,
+            title: `PW LIVE (${lec.subj.toUpperCase()}): ${lec.title}`,
+            startMins: s,
+            endMins: e,
+            details: `PW Mission 100 Live Lecture\nSubject: ${lec.subj}\nTopic: ${lec.title}`
+          });
+        }
+      });
+
+      if (cfg.autoBlockMocks) {
+        const mockToday = appState.mocks.find(m => m.date === simDate);
+        if (mockToday) {
+          lockedEvents.push({
+            type: "mock",
+            id: `mock_${mockToday.id}`,
+            subj: "Exam",
+            title: `JEE MOCK: ${mockToday.name} (GOAL ${mockToday.goal}/300)`,
+            startMins: 10 * 60,
+            endMins: 13 * 60,
+            details: `Mock Test ${mockToday.name} | Goal ${mockToday.goal}/300`
+          });
+        }
+      }
+      lockedEvents.sort((a, b) => a.startMins - b.startMins);
+
+      // Merge blocked
+      const blocked = [];
+      lockedEvents.forEach(ev => {
+        const s = Math.max(dayStart, ev.startMins);
+        const e = Math.min(dayEnd, ev.endMins);
+        if (e > s) {
+          if (!blocked.length || s > blocked[blocked.length - 1].end) blocked.push({ start: s, end: e });
+          else blocked[blocked.length - 1].end = Math.max(blocked[blocked.length - 1].end, e);
+        }
+      });
+
+      const freeWindows = [];
+      let cur = dayStart;
+      blocked.forEach(b => {
+        if (b.start > cur) freeWindows.push({ start: cur, end: b.start, cursor: cur, hasTask: false });
+        cur = Math.max(cur, b.end);
+      });
+      if (cur < dayEnd) freeWindows.push({ start: cur, end: dayEnd, cursor: cur, hasTask: false });
+
+      // Build tasks: Bare Minimum items first, then extra sprint if not T-0
+      const bm = computeBareMinimumEngine(simDate);
+      const tasks = [];
+      const seenChapIds = new Set();
+
+      bm.floorItems.forEach(item => {
+        if (item.kind === "mock") return; // already locked
+        if (item.chap) seenChapIds.add(item.chap.id);
+        const key = `${simDate}_${item.key}`;
+        const ov = appState.gcalTaskOverrides[key] || {};
+        tasks.push({
+          key,
+          isFloor: true,
+          kind: item.kind,
+          chap: item.chap || null,
+          subj: item.subj,
+          title: `[FLOOR] ${item.title}`,
+          mins: typeof ov.mins === "number" ? ov.mins : item.mins,
+          enabled: ov.enabled !== undefined ? ov.enabled : true,
+          details: item.chap ? `Subtopics: ${item.chap.topics}` : item.title
+        });
+      });
+
+      // Add 1 extra high-ROI sprint if daysToMock >= 3
+      if (bm.daysToMock >= 3) {
+        const extra = bm.unstudied.find(c => !seenChapIds.has(c.id));
+        if (extra) {
+          const key = `${simDate}_extra_${extra.id}`;
+          const ov = appState.gcalTaskOverrides[key] || {};
+          const dMins = Math.max(45, Math.round((extra.size * 0.65 * 60) / 5) * 5);
+          tasks.push({
+            key,
+            isFloor: false,
+            kind: "sprint",
+            chap: extra,
+            subj: extra.subj,
+            title: `[BONUS E0 ${extra.e0}] SPRINT: ${extra.name}`,
+            mins: typeof ov.mins === "number" ? ov.mins : dMins,
+            enabled: ov.enabled !== undefined ? ov.enabled : true,
+            details: `Bonus High-ROI Sprint | Subtopics: ${extra.topics}`
+          });
+        }
+      }
+
+      const scheduledTasks = [];
+      const overflowTasks = [];
+      tasks.forEach(t => {
+        if (!t.enabled) return;
+        let placed = false;
+        for (const w of freeWindows) {
+          const s = w.hasTask ? w.cursor + breakMins : w.cursor;
+          const e = s + t.mins;
+          if (e <= w.end) {
+            scheduledTasks.push({ ...t, type: "task", startMins: s, endMins: e });
+            w.cursor = e;
+            w.hasTask = true;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) overflowTasks.push({ ...t, type: "task" });
+      });
+
+      const timeline = [...lockedEvents, ...scheduledTasks].sort((a, b) => a.startMins - b.startMins);
+      const totalStudyMins = scheduledTasks.reduce((s, t) => s + t.mins, 0);
+      return { timeline, lockedEvents, scheduledTasks, overflowTasks, totalStudyMins };
+    }
+
+    function buildGcalUrl(isoDate, sMins, eMins, title, details) {
+      const ymd = isoDate.replace(/-/g, "");
+      const p = new URLSearchParams({
+        action: "TEMPLATE",
+        text: title,
+        dates: `${ymd}T${minsToTimeStr(sMins).replace(":","")}00/${ymd}T${minsToTimeStr(eMins).replace(":","")}00`,
+        ctz: "Asia/Kolkata",
+        details: details || ""
+      });
+      return `https://calendar.google.com/calendar/render?${p.toString()}`;
+    }
+
+    function downloadGcalIcs() {
+      const simDate = appState.simDate;
+      const cfg = appState.gcalConfig || DEFAULT_GCAL_CONFIG;
+      const { scheduledTasks, lockedEvents } = computeConflictFreeSchedule(simDate);
+      const events = [...scheduledTasks];
+      if (cfg.includePwInIcs) lockedEvents.filter(e => e.type === "pw").forEach(e => events.push(e));
+      if (cfg.autoBlockMocks) lockedEvents.filter(e => e.type === "mock").forEach(e => events.push(e));
+      events.sort((a, b) => a.startMins - b.startMins);
+      if (!events.length) return showToast("NO EVENTS TO EXPORT", "amber");
+
+      const ymd = simDate.replace(/-/g, "");
+      const dtStamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const esc = s => String(s || "").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+      const lines = [
+        "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ENIGMA-0//QUANT OS//EN","CALSCALE:GREGORIAN",
+        "X-WR-CALNAME:ENIGMA-0 QUANT SCHEDULE","X-WR-TIMEZONE:Asia/Kolkata",
+        "BEGIN:VTIMEZONE","TZID:Asia/Kolkata","BEGIN:STANDARD","DTSTART:19700101T000000",
+        "TZOFFSETFROM:+0530","TZOFFSETTO:+0530","TZNAME:IST","END:STANDARD","END:VTIMEZONE"
+      ];
+      events.forEach((ev, i) => {
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:enigma0-${ymd}-${i}@quant.local`,
+          `DTSTAMP:${dtStamp}`,
+          `DTSTART;TZID=Asia/Kolkata:${ymd}T${minsToTimeStr(ev.startMins).replace(":","")}00`,
+          `DTEND;TZID=Asia/Kolkata:${ymd}T${minsToTimeStr(ev.endMins).replace(":","")}00`,
+          `SUMMARY:${esc(ev.title)}`,
+          `DESCRIPTION:${esc(ev.details)}`,
+          "END:VEVENT"
+        );
+      });
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `enigma0-quant-${simDate}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`EXPORTED ${events.length} EVENTS TO .ICS`, "green");
+    }
+
+    // =========================================================================
+    // 6. RESULT LOGGING & CLOSED-LOOP EXECUTION TAPE
+    // =========================================================================
+    function recordExecutionLog(chapterName, action, acc, note) {
+      const d = appState.simDate;
+      if (!appState.execLogByDate[d]) appState.execLogByDate[d] = [];
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+      appState.execLogByDate[d].unshift({ time: ts, chapter: chapterName, action, acc, note: note || "" });
+    }
+
+    function markFloorItemDone(floorKey) {
+      const d = appState.simDate;
+      if (!appState.floorDoneByDate[d]) appState.floorDoneByDate[d] = {};
+      appState.floorDoneByDate[d][floorKey] = true;
+    }
+
+    function logTaskResult(kind, chapId, accInputId, noteInputId, floorKey, triggerAi = false) {
+      const accEl = document.getElementById(accInputId);
+      const noteEl = noteInputId ? document.getElementById(noteInputId) : null;
+      const rawAcc = accEl ? accEl.value.trim() : "";
+      const note = noteEl ? noteEl.value.trim() : "";
+
+      if (kind === "sweep") {
+        markFloorItemDone(floorKey);
+        recordExecutionLog("Formula Sweep", "SWEEP DONE", null, note || "Completed");
+        saveState();
+        renderAll();
+        showToast("FORMULA SWEEP LOGGED", "green");
+        if (triggerAi || appState.autoThink) runAiMacro("next_move", { chapter: "Formula Sweep", acc: null, note });
+        return;
+      }
+
+      const ch = appState.chapters.find(c => c.id === chapId);
+      if (!ch) return;
+
+      let accVal = rawAcc === "" ? null : parseFloat(rawAcc);
+      if (accVal !== null && (isNaN(accVal) || accVal < 0 || accVal > 100)) {
+        return showToast("INVALID ACCURACY (0-100)", "red");
+      }
+
+      if (note) appState.chapterNotes[ch.id] = note;
+
+      if (kind === "rescue") {
+        if (accVal === null) return showToast("ENTER ACCURACY % TO LOG RESCUE", "red");
+        ch.acc = +accVal.toFixed(2);
+        ch.status = "known";
+        ch.studied = appState.simDate;
+        if (ch.acc >= 60) {
+          ch.stars = Math.max(1, ch.stars);
+          ch.revDate = addDays(appState.simDate, getNextSrsInterval(ch.stars));
+          markFloorItemDone(floorKey || `rescue_${ch.id}`);
+          showToast(`${ch.name}: ${ch.acc}% -> PROMOTED TO SRS`, "green");
+        } else {
+          ch.revDate = addDays(appState.simDate, 1);
+          showToast(`${ch.name}: ${ch.acc}% (<60%) REMAINS IN RESCUE`, "amber");
+        }
+        recordExecutionLog(ch.name, "RESCUE", ch.acc, note);
+      } else if (kind === "sprint") {
+        ch.status = "known";
+        ch.studied = appState.simDate;
+        ch.acc = accVal !== null ? +accVal.toFixed(2) : null;
+        ch.stars = 1;
+        ch.revDate = addDays(appState.simDate, 3);
+        markFloorItemDone(floorKey || `sprint_${ch.id}`);
+        recordExecutionLog(ch.name, "SPRINT", ch.acc, note);
+        showToast(`${ch.name} STUDIED -> SRS +3D`, "cyan");
+      } else if (kind === "promote") {
+        ch.status = "known";
+        ch.studied = appState.simDate;
+        ch.stars = 1;
+        ch.revDate = addDays(appState.simDate, 3);
+        markFloorItemDone(floorKey || `promote_${ch.id}`);
+        recordExecutionLog(ch.name, "PROMOTE", ch.acc, note);
+        showToast(`${ch.name} PROMOTED TO KNOWN`, "green");
+      } else if (kind === "srs") {
+        if (accVal !== null) ch.acc = +accVal.toFixed(2);
+        if (accVal !== null && accVal < 60) {
+          ch.revDate = addDays(appState.simDate, 1);
+          recordExecutionLog(ch.name, "SRS FAIL", ch.acc, note);
+          showToast(`${ch.name}: ${ch.acc}% (<60%) -> ROUTED TO RESCUE`, "red");
+        } else {
+          ch.stars = Math.min(5, (ch.stars || 0) + 1);
+          const iv = getNextSrsInterval(ch.stars);
+          ch.revDate = addDays(appState.simDate, iv);
+          markFloorItemDone(floorKey || `srs_${ch.id}`);
+          recordExecutionLog(ch.name, `SRS +1★`, ch.acc, note);
+          showToast(`${ch.name}: ${ch.stars}★ -> NEXT +${iv}D`, "green");
+        }
+      }
+
+      saveState();
+      renderAll();
+      if (triggerAi || appState.autoThink) {
+        runAiMacro("next_move", { chapter: ch.name, action: kind, acc: ch.acc, note });
+      }
+    }
+
+    // =========================================================================
+    // 7. GEMINI AI STRATEGIST ("EИIGMA-0 QUANT AI")
+    // =========================================================================
+    function buildCompactQuantSnapshot(latestLog = null) {
+      const simDate = appState.simDate;
+      const bm = computeBareMinimumEngine(simDate);
+      const pwToday = (PW_SCHEDULE[simDate] || []).map(l => `${l.subj}: ${l.title}`);
+      const subjCov = ["Physics", "Chemistry", "Mathematics"].map(s => {
+        const all = appState.chapters.filter(c => c.subj === s);
+        const tot = all.reduce((a, c) => a + c.w1, 0);
+        const kn = all.filter(c => c.status === "known").reduce((a, c) => a + c.w1, 0);
+        return `${s}:${((kn/tot)*100).toFixed(1)}%`;
+      });
+
+      return {
+        date: simDate,
+        examProximity: {
+          nextMock: bm.upcomingMock ? bm.upcomingMock.name : "None",
+          daysToMock: bm.daysToMock,
+          mockGoal: bm.upcomingMock ? bm.upcomingMock.goal : 0,
+          tier: bm.tier
+        },
+        pwLiveToday: pwToday,
+        bareMinimumFloor: {
+          status: `${bm.doneCount}/${bm.totalCount} (${bm.statusLabel})`,
+          floorHrs: +(bm.floorMins / 60).toFixed(1),
+          items: bm.floorItems.map(i => `${i.done ? "[DONE]" : "[TODO]"} ${i.title} (${i.mins}m)`)
+        },
+        latestResult: latestLog,
+        todayExecutionLog: (appState.execLogByDate[simDate] || []).slice(0, 6),
+        top5RescueOrUnver: bm.rescueAndUnver.slice(0, 5).map(c => `${c.name} (${c.subj}, E0:${c.e0}, Acc:${c.acc ?? "UNVER"}%)`),
+        top5UnstudiedByE0: bm.unstudied.slice(0, 5).map(c => `${c.name} (${c.subj}, E0:${c.e0}, w1:${c.w1}, sz:${c.size})`),
+        dueSrsCount: bm.dueSrs.length,
+        subjectW1Coverage: subjCov
+      };
+    }
+
+    async function callGeminiWithBackoff(systemPrompt, userPrompt) {
+      const apiKey = (appState.customApiKey || "").trim();
+      const model = appState.apiModel || "gemini-3-flash-preview";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            if (res.status === 429 || res.status >= 500) {
+              if (attempt < delays.length) {
+                await new Promise(r => setTimeout(r, delays[attempt]));
+                continue;
+              }
+            }
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.error?.message || `HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty response from Gemini");
+          return text;
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+
+    function setAiOutputHtml(html) {
+      document.getElementById("term-ai-output").innerHTML = html;
+      document.getElementById("full-ai-output").innerHTML = html;
+    }
+
+    function formatTerminalAiText(raw) {
+      const escaped = raw
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped
+        .replace(/^(&gt;\s*[A-Z0-9\s\-_\/]+)$/gm, `<div class="bb-amber font-bold mt-2 mb-0.5">$1</div>`)
+        .replace(/\*\*([^*]+)\*\*/g, `<strong class="bb-cyan">$1</strong>`)
+        .replace(/\n/g, "<br/>");
+    }
+
+    async function runAiMacro(macroType, latestLog = null, customQuestion = "") {
+      const statusEl = document.getElementById("tick-ai-status");
+      statusEl.textContent = "AI: COMPUTING...";
+      statusEl.className = "bb-amber font-bold";
+      setAiOutputHtml(`<div class="bb-amber font-bold blink-cursor">&gt; TRANSMITTING TELEMETRY TO EИIGMA-0 QUANT AI...</div>`);
+
+      const snapshot = buildCompactQuantSnapshot(latestLog);
+      const systemPrompt = `You are EИIGMA-0 QUANT AI, a ruthless, ultra-concise Bloomberg Terminal JEE Strategist.
+Output ONLY crisp terminal-style text using these EXACT 4 headers:
+> STATUS VERDICT
+> IMMEDIATE NEXT ACTION
+> BARE MINIMUM ADJUSTMENT
+> QUANT RATIONALE
+Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weightage, accuracy %, and T-minus days to mock. No fluff, no markdown tables.`;
+
+      const macroPrompts = {
+        bare_min: "Generate today's Bare Minimum survival plan based on exam proximity and PW live lectures.",
+        emergency_2h: "EMERGENCY: User only has 2 HOURS left today. Give the absolute highest-ROI bare minimum survival plan.",
+        exam_prox: "Give a tactical exam-proximity taper & scoring strategy for the upcoming mock.",
+        leak_autopsy: "Perform a ruthless autopsy of the 0% / <60% rescue leaks and tell the user exactly how to stop score bleeding.",
+        next_move: latestLog
+          ? `User just logged: ${JSON.stringify(latestLog)}. Evaluate this result and dictate the exact next move.`
+          : "Analyze current telemetry and dictate the single highest-ROI next move right now.",
+        custom: customQuestion
+      };
+
+      const userPrompt = `DIRECTIVE: ${macroPrompts[macroType] || macroPrompts.next_move}\n\nLIVE TELEMETRY JSON:\n${JSON.stringify(snapshot)}`;
+
+      try {
+        const reply = await callGeminiWithBackoff(systemPrompt, userPrompt);
+        appState.lastAiResponse = reply;
+        saveState();
+        setAiOutputHtml(`<div class="text-[11px] leading-relaxed">${formatTerminalAiText(reply)}</div>`);
+        statusEl.textContent = "AI: ONLINE";
+        statusEl.className = "bb-green font-bold";
+      } catch (err) {
+        setAiOutputHtml(`<div class="bb-red font-bold">&gt; AI ENGINE ERROR: ${err.message}</div><div class="bb-muted mt-1">&gt; TIP: Press [F9] or type APIKEY to configure your Gemini API key if running locally.</div>`);
+        statusEl.textContent = "AI: ERR";
+        statusEl.className = "bb-red font-bold";
+      }
+    }
+
+    function handleQuickAiAsk(e, inputId) {
+      e.preventDefault();
+      const el = document.getElementById(inputId);
+      const q = el.value.trim();
+      if (!q) return;
+      el.value = "";
+      runAiMacro("custom", null, q);
+    }
+
+    function toggleAutoThink(checked) {
+      appState.autoThink = checked;
+      saveState();
+      showToast(`AUTO-THINK ON LOG: ${checked ? "ON" : "OFF"}`, checked ? "cyan" : "amber");
+    }
+
+    // =========================================================================
+    // 8. COMMAND LINE & NAVIGATION
+    // =========================================================================
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      saveState();
+      ["term", "floor", "sched", "matrix", "mocks", "ai"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+        const btn = document.getElementById(`fkey-${v}`);
+        if (btn) {
+          btn.className = v === viewName
+            ? "fkey-btn px-2.5 py-1 border border-[#FF9900] bg-[#FF9900] text-black font-bold whitespace-nowrap"
+            : "fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap";
+        }
+      });
+    }
+
+    function handleCommandSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("cmd-input");
+      const raw = input.value.trim();
+      if (!raw) return;
+      input.value = "";
+      const upper = raw.toUpperCase();
+
+      if (upper === "TERM" || upper === "F1") return switchView("term");
+      if (upper === "FLOOR" || upper === "F2") return switchView("floor");
+      if (upper === "SCHED" || upper === "F3") return switchView("sched");
+      if (upper === "MATRIX" || upper === "F4") return switchView("matrix");
+      if (upper === "MOCKS" || upper === "F5") return switchView("mocks");
+      if (upper === "F6" || upper === "AI") return switchView("ai");
+      if (upper.startsWith("AI ")) {
+        switchView("ai");
+        return runAiMacro("custom", null, raw.slice(3).trim());
+      }
+      if (upper.startsWith("DATE ")) {
+        const d = raw.slice(5).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return setSimulatedDate(d);
+        return showToast("USE FORMAT: DATE YYYY-MM-DD", "red");
+      }
+      if (upper === "TODAY") return setSimulatedDate(getClampedTodayISO());
+      if (upper === "GCAL" || upper === "F8") return downloadGcalIcs();
+      if (upper === "APIKEY" || upper === "F9") return openApiModal();
+      if (upper === "RESET" || upper === "F10") return openModal("reset-modal");
+      if (upper === "HELP" || upper === "?") return openModal("help-modal");
+
+      showToast(`UNKNOWN COMMAND: ${upper} (TYPE HELP)`, "red");
+    }
+
+    function setSimulatedDate(val) {
+      if (!val) return;
+      appState.simDate = val;
+      saveState();
+      renderAll();
+    }
+
+    function shiftSimulatedDate(delta) {
+      const next = addDays(appState.simDate, delta);
+      if (next >= "2026-11-22" && next <= "2027-01-15") setSimulatedDate(next);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function openApiModal() {
+      document.getElementById("cfg-api-key").value = appState.customApiKey || "";
+      document.getElementById("cfg-api-model").value = appState.apiModel || "gemini-3-flash-preview";
+      openModal("apikey-modal");
+    }
+
+    function saveApiConfig() {
+      appState.customApiKey = document.getElementById("cfg-api-key").value.trim();
+      appState.apiModel = document.getElementById("cfg-api-model").value;
+      saveState();
+      closeModal("apikey-modal");
+      showToast(`AI CONFIG SAVED (${appState.apiModel})`, "cyan");
+    }
+
+    function clearApiKey() {
+      appState.customApiKey = "";
+      document.getElementById("cfg-api-key").value = "";
+      saveState();
+      showToast("CUSTOM API KEY CLEARED", "amber");
+    }
+
+    function confirmResetData() {
+      appState = buildFreshState();
+      saveState();
+      closeModal("reset-modal");
+      renderAll();
+      showToast("FACTORY TELEMETRY RESTORED (28 NOV 2026)", "cyan");
+    }
+
+    function logActualStudyMinutes(val) {
+      const m = parseInt(val, 10);
+      if (isNaN(m) || m < 0) return;
+      appState.actualMinsByDate[appState.simDate] = m;
+      saveState();
+      renderAll();
+      showToast(`LOGGED ${m}M (${(m/60).toFixed(1)}H) STUDY TIME`, "green");
+    }
+
+    function saveGcalConfig() {
+      appState.gcalConfig = {
+        dayStart: document.getElementById("gcal-day-start").value || "07:00",
+        dayEnd: document.getElementById("gcal-day-end").value || "23:00",
+        breakMins: Math.max(0, parseInt(document.getElementById("gcal-break-mins").value, 10) || 0),
+        pwTimes: {
+          Physics: { start: document.getElementById("gcal-phy-start").value || "16:00", end: document.getElementById("gcal-phy-end").value || "17:45" },
+          Chemistry: { start: document.getElementById("gcal-chm-start").value || "18:00", end: document.getElementById("gcal-chm-end").value || "19:45" },
+          Mathematics: { start: document.getElementById("gcal-mth-start").value || "20:00", end: document.getElementById("gcal-mth-end").value || "21:45" }
+        },
+        includePwInIcs: document.getElementById("gcal-include-pw-ics").checked,
+        autoBlockMocks: document.getElementById("gcal-autoblock-mocks").checked
+      };
+      saveState();
+      renderAll();
+    }
+
+    // Inline Matrix & Tracker Mutations
+    function updateChapterStatus(id, st) {
+      const ch = appState.chapters.find(c => c.id === id);
+      if (!ch) return;
+      ch.status = st;
+      if (st === "known") {
+        if (!ch.studied) ch.studied = appState.simDate;
+        if (!ch.revDate) ch.revDate = addDays(appState.simDate, 3);
+        if (ch.stars === 0) ch.stars = 1;
+      } else if (st === "unstudied") {
+        ch.studied = null; ch.revDate = null; ch.stars = 0; ch.acc = null;
+      }
+      saveState(); renderAll();
+    }
+
+    function updateChapterAccuracy(id, raw) {
+      const ch = appState.chapters.find(c => c.id === id);
+      if (!ch) return;
+      if (raw === "") ch.acc = null;
+      else {
+        const n = parseFloat(raw);
+        if (isNaN(n) || n < 0 || n > 100) return;
+        ch.acc = +n.toFixed(2);
+      }
+      saveState(); renderAll();
+    }
+
+    function setChapterStars(id, s) {
+      const ch = appState.chapters.find(c => c.id === id);
+      if (!ch) return;
+      ch.stars = ch.stars === s ? Math.max(0, s - 1) : s;
+      if (ch.status !== "known" && ch.stars > 0) {
+        ch.status = "known";
+        ch.studied = appState.simDate;
+        ch.revDate = addDays(appState.simDate, getNextSrsInterval(ch.stars));
+      }
+      saveState(); renderAll();
+    }
+
+    function saveDailyScore() {
+      const d = document.getElementById("log-daily-date").value;
+      const v = parseFloat(document.getElementById("log-daily-val").value);
+      if (!d || isNaN(v) || v < 0) return showToast("INVALID SCORE", "red");
+      const entry = appState.dailyScores.find(x => x.date === d);
+      if (entry) entry.score = v;
+      else {
+        appState.dailyScores.push({ date: d, score: v, goal: 48 });
+        appState.dailyScores.sort((a, b) => a.date.localeCompare(b.date));
+      }
+      document.getElementById("log-daily-val").value = "";
+      saveState(); renderMocksView();
+      showToast(`DAILY SCORE ${v} LOGGED FOR ${fmtDate(d)}`, "green");
+    }
+
+    function updateMockScore(id, raw) {
+      const m = appState.mocks.find(x => x.id === id);
+      if (!m) return;
+      m.score = raw === "" ? null : parseFloat(raw);
+      saveState(); renderAll();
+    }
+
+    function updateMockLeakTag(id, tag) {
+      const m = appState.mocks.find(x => x.id === id);
+      if (!m) return;
+      m.leakTag = tag;
+      saveState();
+    }
+
+    // =========================================================================
+    // 9. RENDERING PIPELINE
+    // =========================================================================
+    function renderTicker() {
+      const simDate = appState.simDate;
+      document.getElementById("sim-date-input").value = simDate;
+      document.getElementById("auto-think-toggle").checked = !!appState.autoThink;
+
+      const totalW1 = appState.chapters.reduce((a, c) => a + c.w1, 0);
+      const known = appState.chapters.filter(c => c.status === "known");
+      const covW1 = known.reduce((a, c) => a + c.w1, 0);
+      document.getElementById("tick-w1").textContent = `${((covW1 / totalW1) * 100).toFixed(1)}%`;
+      document.getElementById("tick-w1-sub").textContent = `(${covW1}/${totalW1})`;
+
+      const mastered = appState.chapters.filter(c => c.acc !== null && c.acc >= 70).length;
+      document.getElementById("tick-mastered").textContent = `${mastered}/84`;
+
+      const leaks = known.filter(c => c.acc !== null && c.acc < 60).length;
+      const unver = known.filter(c => c.acc === null).length;
+      document.getElementById("tick-rescue").textContent = `${leaks} LEAKS`;
+      document.getElementById("tick-unver").textContent = `+${unver} UNVER`;
+
+      const bm = computeBareMinimumEngine(simDate);
+      document.getElementById("tick-srs").textContent = bm.dueSrs.length;
+      document.getElementById("tick-mock").textContent = bm.upcomingMock
+        ? `${bm.upcomingMock.name.toUpperCase()} (T-${bm.daysToMock}D · GOAL ${bm.upcomingMock.goal})`
+        : "NONE";
+
+      const badge = document.getElementById("tick-floor-badge");
+      badge.textContent = `FLOOR: ${bm.doneCount}/${bm.totalCount} [${bm.statusLabel}]`;
+      badge.className = `px-1.5 py-0.5 font-bold ${
+        bm.statusTone === "green" ? "bb-bar-green" : bm.statusTone === "amber" ? "bb-bar-amber" : "bb-bar-red"
+      }`;
+    }
+
+    function renderFloorRows(bm, prefix) {
+      if (!bm.floorItems.length) {
+        return `<div class="p-3 text-center bb-green font-bold">ALL BARE MINIMUM REQUIREMENTS CLEAR.</div>`;
+      }
+      return bm.floorItems.map((item, idx) => {
+        const accId = `${prefix}_acc_${idx}`;
+        const noteId = `${prefix}_note_${idx}`;
+        const statusCls = item.done ? "border-[#00FF66]/50 bg-[#05140A]" : "border-[#2A2A2A] bg-black";
+        const chapId = item.chap ? item.chap.id : 0;
+
+        let actionHtml = "";
+        if (item.kind === "mock") {
+          actionHtml = `<button onclick="switchView('mocks')" class="bb-bar-amber px-2 py-1 text-[10px]">LOG MOCK [F5]</button>`;
+        } else if (item.kind === "sweep") {
+          actionHtml = item.done
+            ? `<span class="bb-green font-bold text-[10px]">[SECURED]</span>`
+            : `<button onclick="logTaskResult('sweep', 0, '', '', '${item.key}', true)" class="bb-bar-green px-2 py-1 text-[10px]">DONE &lt;GO&gt;</button>`;
+        } else {
+          const placeholder = item.kind === "srs" ? "RECALL%" : "ACC%";
+          actionHtml = `
+            <div class="flex items-center gap-1">
+              <input type="number" id="${accId}" min="0" max="100" placeholder="${placeholder}"
+                class="w-16 bg-[#0A0A0A] border border-[#333333] focus:border-[#00E5FF] px-1.5 py-0.5 text-[11px] text-[#00FF66] focus:outline-none" />
+              <input type="text" id="${noteId}" placeholder="Note..."
+                class="w-24 hidden sm:block bg-[#0A0A0A] border border-[#333333] focus:border-[#FF9900] px-1.5 py-0.5 text-[11px] text-[#F0F0F0] focus:outline-none" />
+              <button onclick="logTaskResult('${item.kind}', ${chapId}, '${accId}', '${noteId}', '${item.key}', true)"
+                class="bb-bar-amber px-2 py-0.5 text-[10px] hover:bg-[#FFB800]">LOG &lt;GO&gt;</button>
+            </div>`;
+        }
+
+        return `
+          <div class="border ${statusCls} px-2 py-1.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold text-[10px] ${item.done ? "bb-green" : "bb-red"}">${item.done ? "[✓]" : "[ ]"}</span>
+              ${getSubjTag(item.subj)}
+              <span class="font-bold text-[11px] truncate ${item.done ? "line-through text-[#666666]" : "text-white"}">${item.title}</span>
+              <span class="text-[10px] bb-muted">${item.mins}m</span>
+            </div>
+            ${actionHtml}
+          </div>`;
+      }).join("");
+    }
+
+    function renderTermAndFloorViews() {
+      const simDate = appState.simDate;
+      const bm = computeBareMinimumEngine(simDate);
+      const sched = computeConflictFreeSchedule(simDate);
+      const loggedMins = appState.actualMinsByDate[simDate] || 0;
+
+      const bannerHtml = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-1.5 py-0.5 font-bold ${bm.tierTone === "red" ? "bb-bar-red" : bm.tierTone === "amber" ? "bb-bar-amber" : "bb-bar-green"}">${bm.tier}</span>
+          <span class="text-[#F0F0F0]">NEXT EXAM: <strong class="bb-amber">${bm.upcomingMock ? bm.upcomingMock.name : "N/A"}</strong> (${fmtDate(bm.upcomingMock?.date)} · GOAL ${bm.upcomingMock?.goal}/300)</span>
+        </div>
+        <div class="text-[11px] bb-cyan font-bold">FLOOR: ${(bm.floorMins/60).toFixed(1)}H | FULL PLAN: ${(sched.totalStudyMins/60).toFixed(1)}H | PW LIVE: ${(bm.pwMins/60).toFixed(1)}H | LOGGED: ${(loggedMins/60).toFixed(1)}H</div>
+      `;
+      document.getElementById("term-proximity-banner").innerHTML = bannerHtml;
+      document.getElementById("floor-full-banner").innerHTML = bannerHtml;
+
+      document.getElementById("q1-floor-status").textContent = `${bm.doneCount}/${bm.totalCount} [${bm.statusLabel}]`;
+      document.getElementById("floor-view-progress").textContent = `${bm.doneCount}/${bm.totalCount} [${bm.statusLabel}]`;
+
+      const pct = bm.totalCount ? Math.round((bm.doneCount / bm.totalCount) * 100) : 100;
+      document.getElementById("q1-floor-budget").innerHTML = `
+        <span>PROGRESS: <strong class="${bm.statusTone === "green" ? "bb-green" : "bb-amber"}">${pct}%</strong></span>
+        <div class="flex-1 mx-2 h-2 bg-black border border-[#333333]"><div class="h-full ${bm.statusTone === "green" ? "bg-[#00FF66]" : "bg-[#FF9900]"}" style="width:${pct}%"></div></div>
+        <span class="bb-muted">EST ${(bm.floorMins/60).toFixed(1)}H</span>
+      `;
+
+      document.getElementById("q1-floor-list").innerHTML = renderFloorRows(bm, "q1");
+      document.getElementById("floor-full-list").innerHTML = renderFloorRows(bm, "f2");
+
+      document.getElementById("floor-budget-details").innerHTML = `
+        <div class="flex justify-between"><span class="bb-muted">BARE MINIMUM FLOOR:</span><strong class="bb-amber">${(bm.floorMins/60).toFixed(1)} HRS</strong></div>
+        <div class="flex justify-between"><span class="bb-muted">FULL SCHEDULED PLAN:</span><strong class="bb-cyan">${(sched.totalStudyMins/60).toFixed(1)} HRS</strong></div>
+        <div class="flex justify-between"><span class="bb-muted">PW LIVE LECTURES:</span><strong class="text-[#E879F9]">${(bm.pwMins/60).toFixed(1)} HRS</strong></div>
+        <div class="flex justify-between"><span class="bb-muted">ACTUAL LOGGED TODAY:</span><strong class="bb-green">${(loggedMins/60).toFixed(1)} HRS</strong></div>
+      `;
+      document.getElementById("floor-actual-mins").value = loggedMins || "";
+
+      // Q3 Timeline (Compact)
+      document.getElementById("q3-sched-summary").textContent = `${sched.scheduledTasks.length} TASKS · ${sched.lockedEvents.length} LOCKED`;
+      document.getElementById("q3-timeline-list").innerHTML = renderTimelineItems(sched.timeline, simDate, true);
+
+      // Q4 Top Unstudied by E0
+      document.getElementById("q4-top-e0-list").innerHTML = bm.unstudied.slice(0, 6).map((c, i) => `
+        <div class="bg-black border border-[#2A2A2A] px-2 py-1 flex items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="bb-cyan font-bold">#${i+1}</span>
+            ${getSubjTag(c.subj)}
+            <span class="truncate text-white font-semibold">${c.name}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="bb-muted">w1:${c.w1}</span>
+            <span class="bb-amber font-bold">E0:${c.e0}</span>
+          </div>
+        </div>
+      `).join("");
+
+      // Q4 Execution Tape
+      const logs = appState.execLogByDate[simDate] || [];
+      document.getElementById("q4-log-count").textContent = `${logs.length} LOGS`;
+      document.getElementById("q4-exec-log").innerHTML = logs.length
+        ? logs.map(l => `
+          <div class="bg-black border-l-2 border-[#00E5FF] px-2 py-1 text-[10px]">
+            <span class="bb-muted">[${l.time}]</span> <strong class="bb-amber">${l.action}</strong> <span class="text-white">${l.chapter}</span>
+            ${l.acc !== null ? `<span class="${l.acc >= 60 ? "bb-green" : "bb-red"} font-bold">(${l.acc}%)</span>` : ""}
+            ${l.note ? `<div class="bb-muted italic">"${l.note}"</div>` : ""}
+          </div>`).join("")
+        : `<div class="bb-muted text-[10px] p-2">NO RESULTS LOGGED YET TODAY.</div>`;
+
+      // Restore last AI response if present
+      if (appState.lastAiResponse) {
+        setAiOutputHtml(`<div class="text-[11px] leading-relaxed">${formatTerminalAiText(appState.lastAiResponse)}</div>`);
+      }
+    }
+
+    function renderTimelineItems(timeline, simDate, compact = false) {
+      if (!timeline.length) return `<div class="p-3 text-center bb-muted">NO SCHEDULED ITEMS FOR ${fmtDate(simDate)}.</div>`;
+      return timeline.map((ev, idx) => {
+        const range = `${minsToTimeStr(ev.startMins)}-${minsToTimeStr(ev.endMins)}`;
+        const gcalUrl = buildGcalUrl(simDate, ev.startMins, ev.endMins, ev.title, ev.details);
+        if (ev.type === "pw" || ev.type === "mock") {
+          const isMock = ev.type === "mock";
+          return `
+            <div class="border ${isMock ? "border-[#FF3333] bg-[#1A0505]" : "border-[#0055AA] bg-[#050E1A]"} px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold ${isMock ? "bb-red" : "bb-cyan"}">${range}</span>
+                <span class="px-1 text-[10px] font-bold ${isMock ? "bb-bar-red" : "bb-bar-blue"}">LOCKED</span>
+                <span class="truncate text-white font-semibold">${ev.title}</span>
+              </div>
+              <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 border border-[#00E5FF] text-[#00E5FF] text-[10px] hover:bg-[#00E5FF] hover:text-black">+GCAL</a>
+            </div>`;
+        }
+        const accId = `tl_${compact?"c":"f"}_acc_${idx}`;
+        const chapId = ev.chap ? ev.chap.id : 0;
+        return `
+          <div class="border ${ev.isFloor ? "border-[#FF9900]/60" : "border-[#2A2A2A]"} bg-black px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold bb-amber">${range}</span>
+              ${getSubjTag(ev.subj)}
+              <span class="truncate text-white font-semibold">${ev.title}</span>
+              <span class="bb-muted text-[10px]">(${ev.mins}m)</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${ev.kind !== "sweep" ? `<input type="number" id="${accId}" min="0" max="100" placeholder="%" class="w-12 bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-[10px] text-[#00FF66]" />` : ""}
+              <button onclick="logTaskResult('${ev.kind}', ${chapId}, '${accId}', '', '${ev.key.replace(simDate + "_", "")}', true)"
+                class="bb-bar-green px-1.5 py-0.5 text-[10px]">LOG&amp;AI</button>
+              <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 border border-[#555555] text-[#CCCCCC] text-[10px] hover:border-[#00E5FF] hover:text-[#00E5FF]">+GCAL</a>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderSchedView() {
+      const simDate = appState.simDate;
+      const cfg = appState.gcalConfig || DEFAULT_GCAL_CONFIG;
+      document.getElementById("sched-date-title").textContent = `${fmtDate(simDate)} 2026 // ASIA/KOLKATA`;
+      document.getElementById("gcal-day-start").value = cfg.dayStart;
+      document.getElementById("gcal-day-end").value = cfg.dayEnd;
+      document.getElementById("gcal-break-mins").value = cfg.breakMins;
+      document.getElementById("gcal-phy-start").value = cfg.pwTimes.Physics.start;
+      document.getElementById("gcal-phy-end").value = cfg.pwTimes.Physics.end;
+      document.getElementById("gcal-chm-start").value = cfg.pwTimes.Chemistry.start;
+      document.getElementById("gcal-chm-end").value = cfg.pwTimes.Chemistry.end;
+      document.getElementById("gcal-mth-start").value = cfg.pwTimes.Mathematics.start;
+      document.getElementById("gcal-mth-end").value = cfg.pwTimes.Mathematics.end;
+      document.getElementById("gcal-include-pw-ics").checked = !!cfg.includePwInIcs;
+      document.getElementById("gcal-autoblock-mocks").checked = cfg.autoBlockMocks !== false;
+
+      const sched = computeConflictFreeSchedule(simDate);
+      document.getElementById("sched-full-summary").textContent =
+        `${sched.scheduledTasks.length} STUDY TASKS (${(sched.totalStudyMins/60).toFixed(1)}H) · ${sched.lockedEvents.length} LOCKED BLOCKS`;
+      const warn = document.getElementById("sched-overflow-warn");
+      if (sched.overflowTasks.length) {
+        warn.classList.remove("hidden");
+        warn.textContent = `[!] ${sched.overflowTasks.length} TASK(S) OVERFLOWED DAY END (${cfg.dayEnd})`;
+      } else {
+        warn.classList.add("hidden");
+      }
+      document.getElementById("sched-full-list").innerHTML = renderTimelineItems(sched.timeline, simDate, false);
+    }
+
+    function renderMatrix() {
+      const subj = document.getElementById("filter-subj").value;
+      const state = document.getElementById("filter-state").value;
+      const cls = document.getElementById("filter-cls").value;
+      const sort = document.getElementById("sort-by").value;
+      const q = document.getElementById("filter-search").value.trim().toLowerCase();
+
+      let list = appState.chapters.map(c => ({ ...c, e0: computeE0(c) }));
+      if (subj !== "ALL") list = list.filter(c => c.subj === subj);
+      if (cls !== "ALL") list = list.filter(c => String(c.cls) === cls);
+      if (state === "RESCUE") list = list.filter(c => c.status === "known" && c.acc !== null && c.acc < 60);
+      else if (state === "UNVERIFIED") list = list.filter(c => c.status === "known" && c.acc === null);
+      else if (state === "UNSTUDIED") list = list.filter(c => c.status === "unstudied");
+      else if (state === "UNKNOWN") list = list.filter(c => c.status === "unknown");
+      else if (state === "KNOWN") list = list.filter(c => c.status === "known");
+      else if (state === "MASTERED") list = list.filter(c => c.acc !== null && c.acc >= 70);
+      if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || c.topics.toLowerCase().includes(q));
+
+      list.sort((a, b) => {
+        if (sort === "e0_desc") return b.e0 - a.e0;
+        if (sort === "prio_desc") return b.prio - a.prio;
+        if (sort === "w1_desc") return b.w1 - a.w1;
+        if (sort === "acc_asc") return (a.acc ?? 999) - (b.acc ?? 999);
+        return a.name.localeCompare(b.name);
+      });
+
+      document.getElementById("matrix-count-label").textContent = `${list.length}/84`;
+      document.getElementById("matrix-tbody").innerHTML = list.map(ch => {
+        const e0Cls = ch.e0 >= 10 ? "bb-cyan font-extrabold" : ch.e0 >= 7 ? "bb-green font-bold" : "text-[#CCCCCC]";
+        let stars = "";
+        for (let s = 1; s <= 5; s++) {
+          stars += `<button onclick="setChapterStars(${ch.id},${s})" class="${s <= ch.stars ? "bb-amber" : "text-[#333333]"}">★</button>`;
+        }
+        return `
+          <tr class="hover:bg-[#141414]">
+            <td class="py-1.5 px-2 ${e0Cls}">${ch.e0.toFixed(2)}</td>
+            <td class="py-1.5 px-2 max-w-xs"><div class="font-bold text-white">${ch.name}</div><div class="text-[10px] bb-muted truncate">${ch.topics}</div></td>
+            <td class="py-1.5 px-2 whitespace-nowrap">${getSubjTag(ch.subj)} <span class="bb-muted">${ch.cls}</span></td>
+            <td class="py-1.5 px-2 text-right font-bold">${ch.w1} <span class="text-[9px] bb-muted">(${ch.w1m}+${ch.w1a})</span></td>
+            <td class="py-1.5 px-2 text-center">${ch.size}</td>
+            <td class="py-1.5 px-2 text-right">${ch.prio.toFixed(2)}</td>
+            <td class="py-1.5 px-2 text-center">${ch.adv ? `<span class="text-[#E879F9]">1.15</span>` : `<span class="bb-muted">-</span>`}</td>
+            <td class="py-1.5 px-2">
+              <select onchange="updateChapterStatus(${ch.id}, this.value)" class="bg-black border border-[#333333] px-1 py-0.5 text-[10px] ${ch.status==="known"?"bb-green":ch.status==="unknown"?"bb-amber":"bb-muted"}">
+                <option value="unstudied" ${ch.status==="unstudied"?"selected":""}>UNSTUDIED</option>
+                <option value="unknown" ${ch.status==="unknown"?"selected":""}>UNKNOWN</option>
+                <option value="known" ${ch.status==="known"?"selected":""}>KNOWN</option>
+              </select>
+            </td>
+            <td class="py-1.5 px-2">
+              <input type="number" min="0" max="100" step="0.01" value="${ch.acc !== null ? ch.acc : ""}" placeholder="--"
+                onchange="updateChapterAccuracy(${ch.id}, this.value)"
+                class="w-14 bg-black border ${ch.acc!==null && ch.acc<60?"border-[#FF3333] bb-red":ch.acc>=70?"border-[#00FF66] bb-green":"border-[#333333]"} px-1 py-0.5 text-right text-[10px]" />
+            </td>
+            <td class="py-1.5 px-2 whitespace-nowrap">${stars}</td>
+            <td class="py-1.5 px-2 bb-muted whitespace-nowrap">${fmtDate(ch.revDate)}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderMocksView() {
+      document.getElementById("log-daily-date").value = appState.simDate;
+
+      // Subject W1 bars
+      const subjs = [
+        { name: "Physics", bar: "bg-[#00E5FF]", txt: "bb-cyan" },
+        { name: "Mathematics", bar: "bg-[#FFB800]", txt: "bb-gold" },
+        { name: "Chemistry", bar: "bg-[#E879F9]", txt: "text-[#E879F9]" }
+      ];
+      let totS = 0, totA = 0;
+      document.getElementById("subject-progress-grid").innerHTML = subjs.map(s => {
+        const all = appState.chapters.filter(c => c.subj === s.name);
+        const tw = all.reduce((a, c) => a + c.w1, 0);
+        const kn = all.filter(c => c.status === "known");
+        const kw = kn.reduce((a, c) => a + c.w1, 0);
+        const pct = ((kw / tw) * 100).toFixed(1);
+        totS += kw; totA += tw;
+        return `
+          <div class="bg-black border border-[#2A2A2A] p-2.5">
+            <div class="flex justify-between text-xs font-bold mb-1"><span>${s.name.toUpperCase()}</span><span class="${s.txt}">${pct}%</span></div>
+            <div class="w-full h-2 bg-[#1A1A1A] mb-1.5"><div class="h-full ${s.bar}" style="width:${pct}%"></div></div>
+            <div class="flex justify-between text-[10px] bb-muted"><span>${kw}/${tw} W1</span><span>${kn.length}/${all.length} CH</span></div>
+          </div>`;
+      }).join("");
+      document.getElementById("subject-total-w1-badge").textContent = `TOTAL: ${totS} / ${totA} W1`;
+
+      // Daily Score SVG
+      const dSvg = document.getElementById("daily-score-svg");
+      const dData = appState.dailyScores;
+      const W = 600, H = 200, pL = 32, pR = 12, pT = 14, pB = 24;
+      const xD = i => pL + (i / Math.max(1, dData.length - 1)) * (W - pL - pR);
+      const yD = v => pT + (H - pT - pB) - (Math.min(100, Math.max(0, v)) / 100) * (H - pT - pB);
+      let dHtml = "";
+      [0, 25, 50, 75, 100].forEach(v => {
+        dHtml += `<line x1="${pL}" y1="${yD(v)}" x2="${W-pR}" y2="${yD(v)}" stroke="#222" stroke-width="1"/>`;
+        dHtml += `<text x="${pL-4}" y="${yD(v)+3}" text-anchor="end" fill="#666" font-size="9">${v}</text>`;
+      });
+      dData.forEach((d, i) => {
+        if (i % 3 === 0 || i === dData.length - 1)
+          dHtml += `<text x="${xD(i)}" y="${H-6}" text-anchor="middle" fill="#666" font-size="9">${fmtDate(d.date)}</text>`;
+      });
+      dHtml += `<polyline fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-dasharray="3 2" points="${dData.map((d,i)=>`${xD(i)},${yD(d.goal)}`).join(" ")}"/>`;
+      const scoredD = dData.map((d, i) => ({ ...d, i })).filter(d => d.score !== null);
+      if (scoredD.length > 1)
+        dHtml += `<polyline fill="none" stroke="#00FF66" stroke-width="2" points="${scoredD.map(d=>`${xD(d.i)},${yD(d.score)}`).join(" ")}"/>`;
+      scoredD.forEach(d => {
+        dHtml += `<rect x="${xD(d.i)-3}" y="${yD(d.score)-3}" width="6" height="6" fill="#00FF66"/>`;
+      });
+      dSvg.innerHTML = dHtml;
+
+      // Mock Ladder SVG & Table
+      const mSvg = document.getElementById("mock-ladder-svg");
+      const mData = appState.mocks;
+      const xM = i => pL + (i / Math.max(1, mData.length - 1)) * (W - pL - pR);
+      const yM = v => pT + (H - pT - pB) - (Math.min(300, Math.max(0, v)) / 300) * (H - pT - pB);
+      let mHtml = "";
+      [0, 75, 150, 225, 300].forEach(v => {
+        mHtml += `<line x1="${pL}" y1="${yM(v)}" x2="${W-pR}" y2="${yM(v)}" stroke="#222" stroke-width="1"/>`;
+        mHtml += `<text x="${pL-4}" y="${yM(v)+3}" text-anchor="end" fill="#666" font-size="9">${v}</text>`;
+      });
+      mData.forEach((m, i) => {
+        mHtml += `<text x="${xM(i)}" y="${H-6}" text-anchor="middle" fill="#999" font-size="9">${m.name}</text>`;
+      });
+      mHtml += `<polyline fill="none" stroke="#FF9900" stroke-width="2" points="${mData.map((m,i)=>`${xM(i)},${yM(m.goal)}`).join(" ")}"/>`;
+      const scoredM = mData.map((m, i) => ({ ...m, i })).filter(m => m.score !== null);
+      if (scoredM.length > 1)
+        mHtml += `<polyline fill="none" stroke="#FF3333" stroke-width="2" points="${scoredM.map(m=>`${xM(m.i)},${yM(m.score)}`).join(" ")}"/>`;
+      scoredM.forEach(m => {
+        mHtml += `<rect x="${xM(m.i)-3.5}" y="${yM(m.score)-3.5}" width="7" height="7" fill="#FF3333"/>`;
+      });
+      mSvg.innerHTML = mHtml;
+
+      document.getElementById("mock-ladder-tbody").innerHTML = mData.map(m => {
+        const d = m.score !== null ? m.score - m.goal : null;
+        return `
+          <tr>
+            <td class="py-1.5 px-2 font-bold text-white">${m.name}</td>
+            <td class="py-1.5 px-2 bb-muted">${fmtDate(m.date)}</td>
+            <td class="py-1.5 px-2 bb-amber font-bold">${m.goal}</td>
+            <td class="py-1.5 px-2"><input type="number" min="0" max="300" value="${m.score ?? ""}" placeholder="--" onchange="updateMockScore('${m.id}', this.value)" class="w-14 bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-right text-white"/></td>
+            <td class="py-1.5 px-2">
+              <select onchange="updateMockLeakTag('${m.id}', this.value)" class="bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-[10px] text-[#CCCCCC]">
+                <option value="" ${!m.leakTag?"selected":""}>-- LEAK --</option>
+                <option value="Concept Gap" ${m.leakTag==="Concept Gap"?"selected":""}>Concept Gap</option>
+                <option value="Silly / Calc Error" ${m.leakTag==="Silly / Calc Error"?"selected":""}>Silly / Calc Error</option>
+                <option value="Time Trap" ${m.leakTag==="Time Trap"?"selected":""}>Time Trap</option>
+                <option value="Formula Recall" ${m.leakTag==="Formula Recall"?"selected":""}>Formula Recall</option>
+              </select>
+            </td>
+            <td class="py-1.5 px-2 text-right font-bold ${d===null?"bb-muted":d>=0?"bb-green":"bb-red"}">${d===null?"--":(d>=0?`+${d}`:d)}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderTicker();
+      renderTermAndFloorViews();
+      renderSchedView();
+      renderMatrix();
+      renderMocksView();
+    }
+
+    // =========================================================================
+    // 10. KEYBOARD SHORTCUTS & BOOTSTRAP
+    // =========================================================================
+    window.addEventListener("keydown", e => {
+      const tag = document.activeElement?.tagName;
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+        document.getElementById("cmd-input").focus();
+      } else if (e.key === "Escape") {
+        closeModal("reset-modal");
+        closeModal("apikey-modal");
+        closeModal("help-modal");
+      } else if (e.key === "F1") { e.preventDefault(); switchView("term"); }
+      else if (e.key === "F2") { e.preventDefault(); switchView("floor"); }
+      else if (e.key === "F3") { e.preventDefault(); switchView("sched"); }
+      else if (e.key === "F4") { e.preventDefault(); switchView("matrix"); }
+      else if (e.key === "F5") { e.preventDefault(); switchView("mocks"); }
+      else if (e.key === "F6") { e.preventDefault(); switchView("ai"); }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      switchView(appState.activeView || "term");
+      renderAll();
+    });
+  </script>
+</body>
+</html>
