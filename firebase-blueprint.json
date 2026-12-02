@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing private identity metadata isolated per user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified user email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name from Google Auth."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Per-user SuperSync workspace state for EИIGMA-0 Terminal.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Owner Firebase Auth UID."
+        },
+        "simDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10,
+          "description": "Simulated terminal date YYYY-MM-DD."
+        },
+        "activeView": {
+          "type": "string",
+          "enum": ["term", "floor", "sched", "matrix", "mocks", "ai"],
+          "maxLength": 16,
+          "description": "Active terminal tab view."
+        },
+        "learnMode": {
+          "type": "string",
+          "enum": ["offense", "balanced", "taper"],
+          "maxLength": 16,
+          "description": "High-weightage learning vs revision balance mode."
+        },
+        "studyPath": {
+          "type": "string",
+          "enum": ["high_weightage", "basics_first"],
+          "maxLength": 24,
+          "description": "Whether new baselines prioritize foundational basics first or high-weightage chapters first."
+        },
+        "testsPerWeek": {
+          "type": "number",
+          "description": "Target number of tests per week (0-7)."
+        },
+        "baselineConfigured": {
+          "type": "boolean",
+          "description": "Whether user has finalized their baseline onboarding configuration."
+        },
+        "prefsLockedUntil": {
+          "type": "string",
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10,
+          "description": "ISO date YYYY-MM-DD until which strategy preferences are locked for the upcoming exam cycle (empty string if unlocked)."
+        },
+        "autoThink": {
+          "type": "boolean",
+          "description": "Auto-run AI next-move analysis after logging."
+        },
+        "apiModel": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Selected Gemini model identifier."
+        },
+        "lastAiResponse": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Latest Quant AI strategist response."
+        },
+        "schemaVersion": {
+          "type": "number",
+          "description": "Workspace schema version integer."
+        },
+        "chapterProgress": {
+          "type": "object",
+          "description": "Map keyed by chapter ID ('1'-'84') storing user status, studied date, revDate, stars, and acc."
+        },
+        "dailyScores": {
+          "type": "object",
+          "description": "Map keyed by ISO date storing daily test score and goal."
+        },
+        "mocks": {
+          "type": "object",
+          "description": "Map keyed by mock ID (up to 30 user-created/edited mocks) storing mock score, date, goal, name, and leakTag."
+        },
+        "chapterNotes": {
+          "type": "object",
+          "description": "Map keyed by chapter ID storing user study notes."
+        },
+        "actualMinsByDate": {
+          "type": "object",
+          "description": "Map keyed by ISO date storing logged study minutes."
+        },
+        "floorDoneByDate": {
+          "type": "object",
+          "description": "Map keyed by ISO date storing completed floor task keys."
+        },
+        "execLogByDate": {
+          "type": "object",
+          "description": "Map keyed by ISO date storing daily execution tape entries."
+        },
+        "gcalConfig": {
+          "type": "object",
+          "description": "Daily scheduler and PW live timing configuration."
+        },
+        "gcalTaskOverrides": {
+          "type": "object",
+          "description": "Per-task scheduler overrides."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "simDate",
+        "activeView",
+        "learnMode",
+        "studyPath",
+        "testsPerWeek",
+        "baselineConfigured",
+        "prefsLockedUntil",
+        "autoThink",
+        "apiModel",
+        "lastAiResponse",
+        "schemaVersion",
+        "chapterProgress",
+        "dailyScores",
+        "mocks",
+        "chapterNotes",
+        "actualMinsByDate",
+        "floorDoneByDate",
+        "execLogByDate",
+        "gcalConfig",
+        "gcalTaskOverrides",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Per-user SuperSync workspace document (workspaceId='primary')."
+    }
+  }
+}

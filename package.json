@@ -1,0 +1,22 @@
+{
+  "name": "enigma0-terminal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && node server.js",
+    "build": "tsc --noEmit && esbuild src/supersync.ts --bundle --format=esm --outfile=public/supersync.js --minify",
+    "start": "node server.js",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "express": "^4.21.2",
+    "firebase": "^13.4.0",
+    "typescript": "^7.0.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}

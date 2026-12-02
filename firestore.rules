@@ -1,0 +1,227 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Primitive Helpers (Zero DB Reads)
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateOrEmpty(val) {
+      return val is string && val.size() <= 10 && val.matches('^$|^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function hasActivePrefLock(existingData, incomingData) {
+      return ('prefsLockedUntil' in existingData)
+        && existingData.prefsLockedUntil is string
+        && existingData.prefsLockedUntil.size() == 10
+        && incomingData.simDate < existingData.prefsLockedUntil;
+    }
+
+    function isCleanResetPayload(data) {
+      return data.baselineConfigured == false
+        && data.prefsLockedUntil == ''
+        && data.chapterProgress.keys().size() == 0
+        && data.dailyScores.keys().size() == 0
+        && data.mocks.keys().size() == 0;
+    }
+
+    function respectsPrefLock(existingData, incomingData) {
+      return !hasActivePrefLock(existingData, incomingData)
+        || isCleanResetPayload(incomingData)
+        || (
+          ('studyPath' in existingData ? incomingData.studyPath == existingData.studyPath : true)
+          && ('testsPerWeek' in existingData ? incomingData.testsPerWeek == existingData.testsPerWeek : true)
+          && ('learnMode' in existingData ? incomingData.learnMode == existingData.learnMode : true)
+          && incomingData.prefsLockedUntil == existingData.prefsLockedUntil
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Injected from firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserWorkspace(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'simDate', 'activeView', 'learnMode', 'studyPath',
+          'testsPerWeek', 'baselineConfigured', 'prefsLockedUntil', 'autoThink',
+          'apiModel', 'lastAiResponse', 'schemaVersion', 'chapterProgress',
+          'dailyScores', 'mocks', 'chapterNotes', 'actualMinsByDate',
+          'floorDoneByDate', 'execLogByDate', 'gcalConfig', 'gcalTaskOverrides',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'simDate', 'activeView', 'learnMode', 'studyPath',
+          'testsPerWeek', 'baselineConfigured', 'prefsLockedUntil', 'autoThink',
+          'apiModel', 'lastAiResponse', 'schemaVersion', 'chapterProgress',
+          'dailyScores', 'mocks', 'chapterNotes', 'actualMinsByDate',
+          'floorDoneByDate', 'execLogByDate', 'gcalConfig', 'gcalTaskOverrides',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.simDate is string
+        && data.simDate.size() == 10
+        && data.simDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.activeView is string
+        && data.activeView.size() <= 16
+        && data.activeView in ['term', 'floor', 'sched', 'matrix', 'mocks', 'ai']
+        && data.learnMode is string
+        && data.learnMode.size() <= 16
+        && data.learnMode in ['offense', 'balanced', 'taper']
+        && data.studyPath is string
+        && data.studyPath.size() <= 24
+        && data.studyPath in ['high_weightage', 'basics_first']
+        && data.testsPerWeek is number
+        && data.testsPerWeek >= 0
+        && data.testsPerWeek <= 7
+        && data.baselineConfigured is bool
+        && isValidDateOrEmpty(data.prefsLockedUntil)
+        && data.autoThink is bool
+        && data.apiModel is string
+        && data.apiModel.size() >= 1
+        && data.apiModel.size() <= 64
+        && data.lastAiResponse is string
+        && data.lastAiResponse.size() <= 4000
+        && data.schemaVersion is number
+        && data.schemaVersion >= 1
+        && data.schemaVersion <= 10
+        && data.chapterProgress is map
+        && data.chapterProgress.keys().size() <= 84
+        && data.dailyScores is map
+        && data.dailyScores.keys().size() <= 120
+        && data.mocks is map
+        && data.mocks.keys().size() <= 30
+        && data.chapterNotes is map
+        && data.chapterNotes.keys().size() <= 84
+        && data.actualMinsByDate is map
+        && data.actualMinsByDate.keys().size() <= 120
+        && data.floorDoneByDate is map
+        && data.floorDoneByDate.keys().size() <= 120
+        && data.execLogByDate is map
+        && data.execLogByDate.keys().size() <= 120
+        && data.gcalConfig is map
+        && data.gcalConfig.keys().size() <= 12
+        && data.gcalTaskOverrides is map
+        && data.gcalTaskOverrides.keys().size() <= 250
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt']);
+
+      allow delete: if false;
+
+      // Subcollection: Per-User SuperSync Workspaces (Master Gate)
+      match /workspaces/{workspaceId} {
+        allow get: if isValidId(userId)
+          && isValidId(workspaceId)
+          && workspaceId == 'primary'
+          && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isValidId(userId)
+          && isValidId(workspaceId)
+          && workspaceId == 'primary'
+          && isOwner(userId)
+          && isValidUserWorkspace(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isValidId(userId)
+          && isValidId(workspaceId)
+          && workspaceId == 'primary'
+          && isOwner(userId)
+          && isValidUserWorkspace(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && respectsPrefLock(existing(), incoming())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'simDate', 'activeView', 'learnMode', 'studyPath', 'testsPerWeek',
+            'baselineConfigured', 'prefsLockedUntil', 'autoThink', 'apiModel',
+            'lastAiResponse', 'schemaVersion', 'chapterProgress', 'dailyScores',
+            'mocks', 'chapterNotes', 'actualMinsByDate', 'floorDoneByDate',
+            'execLogByDate', 'gcalConfig', 'gcalTaskOverrides', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId)
+          && isValidId(workspaceId)
+          && workspaceId == 'primary'
+          && isOwner(userId);
+      }
+    }
+  }
+}

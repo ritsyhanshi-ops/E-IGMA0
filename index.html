@@ -82,20 +82,26 @@
   <!-- =================================================================== -->
   <!-- MODALS: RESET, API CONFIG, HELP CHEAT-SHEET                         -->
   <!-- =================================================================== -->
-  <!-- Reset Confirmation Modal -->
+  <!-- Reset & Backup Modal -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
-    <div class="bb-panel border-[#FF3333] max-w-md w-full">
+    <div class="bb-panel border-[#FF3333] max-w-lg w-full">
       <div class="bb-bar-red px-3 py-1.5 flex items-center justify-between text-xs uppercase tracking-wider">
-        <span>[!] SYSTEM RESET CONFIRMATION</span>
+        <span>[F10] DATA VAULT &amp; CLEAN RESET</span>
         <button onclick="closeModal('reset-modal')" class="font-bold px-1 hover:bg-black hover:text-[#FF3333]">[X]</button>
       </div>
       <div class="p-4 space-y-3">
         <p class="text-[#F0F0F0] text-xs leading-relaxed">
-          WARNING: Restoring factory telemetry will reset all 84 chapters, accuracies, SRS intervals, execution logs, and mock scores to the baseline snapshot (<span class="bb-amber font-bold">28 NOV 2026</span>).
+          Your progress is saved locally and synced per user via <span class="bb-cyan font-bold">SUPERSYNC</span>. Resetting clears all 84 chapters, accuracies, SRS dates, logs, and scores back to a <span class="bb-amber font-bold">CLEAN NO-BASELINE STATE</span>.
         </p>
+        <div class="flex flex-wrap items-center gap-2 p-2 bg-black border border-[#2A2A2A]">
+          <button onclick="exportBackupJson()" class="px-2.5 py-1 border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black text-[11px] font-bold">EXPORT BACKUP .JSON</button>
+          <button onclick="document.getElementById('import-json-input').click()" class="px-2.5 py-1 border border-[#00FF66] text-[#00FF66] hover:bg-[#00FF66] hover:text-black text-[11px] font-bold">IMPORT .JSON</button>
+          <input type="file" id="import-json-input" accept="application/json" onchange="importBackupJson(event)" class="hidden" />
+          <button id="btn-restore-legacy" onclick="importLegacyLocalData()" class="hidden px-2.5 py-1 border border-[#FFB800] text-[#FFB800] hover:bg-[#FFB800] hover:text-black text-[11px] font-bold">RESTORE LEGACY LOCAL</button>
+        </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-[#2A2A2A]">
           <button onclick="closeModal('reset-modal')" class="px-3 py-1.5 border border-[#555555] text-[#CCCCCC] hover:border-white text-xs uppercase">ABORT [ESC]</button>
-          <button onclick="confirmResetData()" class="px-3 py-1.5 bg-[#FF3333] text-black font-bold hover:bg-[#FF5555] text-xs uppercase">CONFIRM RESET &lt;GO&gt;</button>
+          <button onclick="confirmResetData()" class="px-3 py-1.5 bg-[#FF3333] text-black font-bold hover:bg-[#FF5555] text-xs uppercase">RESET TO CLEAN SLATE &lt;GO&gt;</button>
         </div>
       </div>
     </div>
@@ -148,20 +154,21 @@
         <div class="space-y-1.5">
           <div class="bb-amber font-bold uppercase border-b border-[#2A2A2A] pb-1">NAVIGATION & FUNCTION KEYS</div>
           <div><span class="bb-cyan font-bold">F1 / TERM</span> : 4-Panel Bloomberg Workspace</div>
-          <div><span class="bb-cyan font-bold">F2 / FLOOR</span> : Bare Minimum Exam-Proximity Protocol</div>
+          <div><span class="bb-cyan font-bold">F2 / FLOOR</span> : Bare Minimum &amp; High-W1 Learn Protocol</div>
           <div><span class="bb-cyan font-bold">F3 / SCHED</span> : Conflict-Free Schedule &amp; GCal .ICS</div>
           <div><span class="bb-cyan font-bold">F4 / MATRIX</span> : 84-Chapter Master ROI Order Book</div>
-          <div><span class="bb-cyan font-bold">F5 / MOCKS</span> : Mock Ladder, Charts &amp; 48-Day Roadmap</div>
+          <div><span class="bb-cyan font-bold">F5 / MOCKS</span> : Slope Prediction Graph &amp; Mock Ladder</div>
           <div><span class="bb-cyan font-bold">F6 / AI &lt;q&gt;</span> : Ask EИIGMA-0 Quant AI Strategist</div>
         </div>
         <div class="space-y-1.5">
-          <div class="bb-amber font-bold uppercase border-b border-[#2A2A2A] pb-1">UTILITY COMMANDS</div>
+          <div class="bb-amber font-bold uppercase border-b border-[#2A2A2A] pb-1">UTILITY &amp; SUPERSYNC COMMANDS</div>
           <div><span class="bb-green font-bold">/ (Slash)</span> : Focus Command Line [ EИ0 &gt; ]</div>
-          <div><span class="bb-green font-bold">DATE YYYY-MM-DD</span> : Jump Simulated Date</div>
-          <div><span class="bb-green font-bold">TODAY</span> : Reset Date to Today</div>
-          <div><span class="bb-green font-bold">APIKEY / F9</span> : Configure Gemini API Key &amp; Model</div>
-          <div><span class="bb-green font-bold">GCAL / F8</span> : Download Today's .ICS Calendar</div>
-          <div><span class="bb-green font-bold">RESET / F10</span> : Restore Baseline Data</div>
+          <div><span class="bb-green font-bold">SYNC / LOGIN</span> : Sign in with Google for SuperSync</div>
+          <div><span class="bb-green font-bold">PATH BASICS | HIGHW1</span> : Study Basics First or High Weightage</div>
+          <div><span class="bb-green font-bold">TESTS &lt;0-7&gt;</span> : Set Weekly Test Frequency</div>
+          <div><span class="bb-green font-bold">SCORE &lt;num&gt;</span> : Log Daily Test Score for Today</div>
+          <div><span class="bb-green font-bold">DATE YYYY-MM-DD / TODAY</span> : Set Simulated Date</div>
+          <div><span class="bb-green font-bold">SETUP / APIKEY / GCAL / RESET</span> : Config &amp; Vault</div>
         </div>
       </div>
     </div>
@@ -171,7 +178,7 @@
   <!-- TOP BLOOMBERG COMMAND LINE BAR                                      -->
   <!-- =================================================================== -->
   <header class="sticky top-0 z-40 bg-black border-b border-[#FF9900]">
-    <!-- Row 1: Command Line + Date Simulator -->
+    <!-- Row 1: Command Line + Date Simulator + SuperSync -->
     <div class="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 bg-[#0A0A0A] border-b border-[#2A2A2A]">
       <!-- Brand + Command Input -->
       <div class="flex items-center gap-2 flex-1 min-w-[260px]">
@@ -179,16 +186,20 @@
         <form onsubmit="handleCommandSubmit(event)" class="flex items-center flex-1 max-w-xl border border-[#FF9900] bg-black">
           <span class="px-2 py-1 text-[#FF9900] font-bold text-xs shrink-0 select-none">[ EИ0 &gt; ]</span>
           <input type="text" id="cmd-input" autocomplete="off"
-            placeholder="TYPE COMMAND (TERM, FLOOR, SCHED, MATRIX, MOCKS, AI <question>, DATE YYYY-MM-DD, HELP)..."
+            placeholder="TYPE COMMAND (TERM, FLOOR, SCHED, MATRIX, MOCKS, SCORE 55, SYNC, AI <q>, HELP)..."
             class="w-full bg-black text-[#FFB800] placeholder-[#555555] text-xs py-1 px-1 focus:outline-none uppercase" />
           <button type="submit" class="bb-bar-amber px-2.5 py-1 text-xs hover:bg-[#FFB800] shrink-0">&lt;GO&gt;</button>
         </form>
       </div>
 
-      <!-- Date Stepper & Clock -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <!-- SuperSync Auth + Date Stepper -->
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button id="supersync-auth-btn" onclick="handleSuperSyncAuthClick()" title="Per-User Cloud SuperSync"
+          class="px-2 py-1 bg-[#111111] border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black text-[11px] font-bold">
+          SUPERSYNC: SIGN IN
+        </button>
         <button onclick="shiftSimulatedDate(-1)" title="Previous Day" class="px-2 py-1 bg-[#111111] border border-[#333333] hover:border-[#FF9900] text-[#FF9900] font-bold">&lt;</button>
-        <input type="date" id="sim-date-input" min="2026-11-22" max="2027-01-15" onchange="setSimulatedDate(this.value)"
+        <input type="date" id="sim-date-input" min="2026-01-01" max="2027-12-31" onchange="setSimulatedDate(this.value)"
           class="bg-black border border-[#333333] focus:border-[#00E5FF] text-[#00E5FF] font-bold text-xs px-2 py-0.5 focus:outline-none" />
         <button onclick="shiftSimulatedDate(1)" title="Next Day" class="px-2 py-1 bg-[#111111] border border-[#333333] hover:border-[#FF9900] text-[#FF9900] font-bold">&gt;</button>
         <button onclick="setSimulatedDate(getClampedTodayISO())" class="px-2 py-1 bg-[#111111] border border-[#333333] hover:border-[#00E5FF] text-[#F0F0F0] text-[11px] font-bold">TODAY</button>
@@ -202,25 +213,27 @@
       <button id="fkey-floor" onclick="switchView('floor')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F2:FLOOR</button>
       <button id="fkey-sched" onclick="switchView('sched')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F3:SCHED</button>
       <button id="fkey-matrix" onclick="switchView('matrix')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F4:MATRIX</button>
-      <button id="fkey-mocks" onclick="switchView('mocks')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F5:MOCKS</button>
+      <button id="fkey-mocks" onclick="switchView('mocks')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#CCCCCC] hover:border-[#FF9900] whitespace-nowrap">F5:MOCKS+PRED</button>
       <button id="fkey-ai" onclick="switchView('ai')" class="fkey-btn px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#00E5FF] hover:border-[#00E5FF] whitespace-nowrap">F6:QUANT-AI</button>
       <span class="text-[#333333] px-1">|</span>
       <button onclick="downloadGcalIcs()" class="px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#00FF66] hover:border-[#00FF66] whitespace-nowrap">F8:GCAL .ICS</button>
       <button onclick="openApiModal()" class="px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#00E5FF] hover:border-[#00E5FF] whitespace-nowrap">F9:API CFG</button>
-      <button onclick="openModal('reset-modal')" class="px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#FF3333] hover:border-[#FF3333] whitespace-nowrap">F10:RESET</button>
+      <button onclick="openResetModal()" class="px-2.5 py-1 border border-[#2A2A2A] bg-[#111111] text-[#FF3333] hover:border-[#FF3333] whitespace-nowrap">F10:DATA/RESET</button>
     </div>
 
     <!-- Row 3: Live Telemetry Ticker Bar -->
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2.5 py-1 bg-[#080808] text-[11px] uppercase">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span>W1 COV: <strong id="tick-w1" class="bb-cyan">17.6%</strong> <span id="tick-w1-sub" class="bb-muted">(963/5486)</span></span>
-        <span>MASTERED: <strong id="tick-mastered" class="bb-green">10/84</strong></span>
-        <span>RESCUE: <strong id="tick-rescue" class="bb-red">4 LEAKS</strong> <span id="tick-unver" class="bb-amber">+3 UNVER</span></span>
+        <span>W1 COV: <strong id="tick-w1" class="bb-cyan">0.0%</strong> <span id="tick-w1-sub" class="bb-muted">(0/5486)</span></span>
+        <span>MASTERED: <strong id="tick-mastered" class="bb-green">0/84</strong></span>
+        <span>RESCUE: <strong id="tick-rescue" class="bb-red">0 LEAKS</strong> <span id="tick-unver" class="bb-amber">+0 UNVER</span></span>
         <span>DUE SRS: <strong id="tick-srs" class="bb-gold">0</strong></span>
-        <span>NEXT EXAM: <strong id="tick-mock" class="bb-amber">LVL 1 (T-4D)</strong></span>
+        <span>NEXT EXAM: <strong id="tick-mock" class="bb-amber">--</strong></span>
+        <span>MIN PRED: <strong id="tick-min-pred" class="bb-cyan">--</strong></span>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="tick-floor-badge" class="px-1.5 py-0.5 bg-[#FF3333] text-black font-bold">FLOOR: 0/4 [BREACHED]</span>
+      <div class="flex items-center gap-2">
+        <span id="tick-supersync-badge" class="px-1.5 py-0.5 border border-[#333333] text-[#AAAAAA] font-bold">SYNC: LOCAL</span>
+        <span id="tick-floor-badge" class="px-1.5 py-0.5 bg-[#FF3333] text-black font-bold">FLOOR: 0/0</span>
         <span id="tick-ai-status" class="bb-cyan font-bold">AI: READY</span>
       </div>
     </div>
@@ -231,20 +244,81 @@
   <!-- =================================================================== -->
   <main class="flex-1 p-2 space-y-2 max-w-[1680px] w-full mx-auto">
 
+    <!-- NEW BASELINE STRATEGY ONBOARDING PANEL (SHOWN FOR CLEAN BASELINES / SETUP) -->
+    <section id="baseline-setup-banner" class="hidden bb-panel border-[#00E5FF] bg-[#060D12]">
+      <div class="bb-bar-cyan px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase">
+        <span>[+] NEW BASELINE STRATEGY CONFIGURATOR // INITIALIZE YOUR ROADMAP</span>
+        <button onclick="dismissBaselineSetup()" class="px-1.5 py-0.5 bg-black text-[#00E5FF] border border-[#00E5FF] text-[10px] hover:bg-[#00E5FF] hover:text-black">HIDE [ESC]</button>
+      </div>
+      <div class="p-3 grid grid-cols-1 lg:grid-cols-3 gap-3 text-[11px]">
+        <div class="bg-black border border-[#2A2A2A] p-2.5 space-y-2">
+          <div class="bb-amber font-bold uppercase">1. STUDY PROGRESSION ORDER</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="setup-path-basics" onclick="setStudyPath('basics_first')"
+              class="px-2 py-2 border border-[#333333] text-left hover:border-[#00E5FF]">
+              <div class="font-bold text-white">BASICS FIRST</div>
+              <div class="text-[10px] bb-muted">Foundations → Core → Adv</div>
+            </button>
+            <button id="setup-path-highw1" onclick="setStudyPath('high_weightage')"
+              class="px-2 py-2 border border-[#FF9900] text-left hover:border-[#FF9900]">
+              <div class="font-bold text-white">HIGH WEIGHTAGE</div>
+              <div class="text-[10px] bb-muted">Max W1 Qs &amp; ROI First</div>
+            </button>
+          </div>
+        </div>
+        <div class="bg-black border border-[#2A2A2A] p-2.5 space-y-2">
+          <div class="bb-amber font-bold uppercase">2. WEEKLY TEST CADENCE</div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="bb-muted text-[10px]">TESTS PER WEEK (0–7):</span>
+            <div class="flex items-center gap-1">
+              <button id="setup-tests-dec" onclick="setTestsPerWeek((appState.testsPerWeek||0)-1)" class="px-2 py-1 border border-[#333333] hover:border-[#FF9900] text-[#FF9900] font-bold">-</button>
+              <input type="number" id="setup-tests-pw" min="0" max="7" onchange="setTestsPerWeek(this.value)"
+                class="w-12 bg-[#0A0A0A] border border-[#00E5FF] px-1.5 py-1 text-center text-[#00FF66] font-bold" />
+              <button id="setup-tests-inc" onclick="setTestsPerWeek((appState.testsPerWeek||0)+1)" class="px-2 py-1 border border-[#333333] hover:border-[#FF9900] text-[#FF9900] font-bold">+</button>
+            </div>
+          </div>
+          <div class="text-[10px] bb-cyan">Automatically schedules weekly test drills into your Floor &amp; Roadmap algorithm.</div>
+        </div>
+        <div class="bg-black border border-[#2A2A2A] p-2.5 space-y-2">
+          <div class="bb-amber font-bold uppercase">3. YOUR MOCK TESTS &amp; BUILD</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="switchView('mocks')" class="px-2 py-1 border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black text-[10px] font-bold">+ ADD CUSTOM MOCKS [F5]</button>
+            <button onclick="loadTemplateMocks()" class="px-2 py-1 border border-[#555555] text-[#CCCCCC] hover:border-[#FF9900] text-[10px]">LOAD 7 JEE MOCK DATES</button>
+            <button id="setup-lock-btn" onclick="confirmBaselineSetup()" class="ml-auto bb-bar-green px-3 py-1 text-[10px]">LOCK UNTIL NEXT EXAM &lt;GO&gt;</button>
+          </div>
+          <div id="setup-summary-line" class="text-[10px] bb-muted">0 MOCK(S) ADDED · ROADMAP READY</div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================================================================= -->
     <!-- VIEW F1: 4-PANEL BLOOMBERG TERMINAL WORKSPACE (TERM)              -->
     <!-- ================================================================= -->
     <section id="view-term" class="space-y-2">
-      <!-- Exam Proximity Alert Strip -->
+      <!-- Exam Proximity + Prediction Strip -->
       <div id="term-proximity-banner" class="bb-panel border-[#FF9900] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
 
       <!-- 2x2 Bloomberg Quadrant Grid -->
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
         <!-- QUADRANT 1: BARE MINIMUM DAILY FLOOR -->
         <div class="bb-panel flex flex-col">
-          <div class="bb-bar-amber px-2.5 py-1 flex items-center justify-between text-[11px] uppercase">
-            <span>[1] BARE MINIMUM DAILY FLOOR // EXAM-PROXIMITY PROTOCOL</span>
-            <span id="q1-floor-status" class="font-bold">0/0</span>
+          <div class="bb-bar-amber px-2.5 py-1 flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase">
+            <span>[1] LEARN PATH &amp; DAILY FLOOR</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="q1-pref-lock-badge" class="hidden px-1.5 py-0.5 bg-black text-[#FF3333] border border-black text-[10px] font-bold"></span>
+              <select id="study-path-select" onchange="setStudyPath(this.value)"
+                class="bg-black text-[#00E5FF] border border-black px-1.5 py-0.5 text-[10px] font-bold focus:outline-none">
+                <option value="high_weightage">PATH: HIGH WEIGHTAGE</option>
+                <option value="basics_first">PATH: BASICS FIRST</option>
+              </select>
+              <select id="learn-mode-select" onchange="setLearnMode(this.value)"
+                class="bg-black text-[#FF9900] border border-black px-1.5 py-0.5 text-[10px] font-bold focus:outline-none">
+                <option value="offense">MODE: OFFENSE</option>
+                <option value="balanced">MODE: BALANCED</option>
+                <option value="taper">MODE: EXAM TAPER</option>
+              </select>
+              <span id="q1-floor-status" class="font-bold">0/0</span>
+            </div>
           </div>
           <div id="q1-floor-budget" class="px-2.5 py-1.5 bg-[#111111] border-b border-[#2A2A2A] flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
           <div id="q1-floor-list" class="p-2 space-y-1.5 max-h-[380px] overflow-y-auto flex-1"></div>
@@ -261,21 +335,21 @@
           </div>
           <!-- AI Macro Buttons -->
           <div class="px-2 py-1.5 bg-[#111111] border-b border-[#2A2A2A] flex flex-wrap items-center gap-1.5">
-            <button onclick="runAiMacro('bare_min')" class="px-2 py-1 border border-[#FF9900] text-[#FF9900] hover:bg-[#FF9900] hover:text-black text-[10px] font-bold">[BARE MIN BRIEF]</button>
+            <button onclick="runAiMacro('bare_min')" class="px-2 py-1 border border-[#FF9900] text-[#FF9900] hover:bg-[#FF9900] hover:text-black text-[10px] font-bold">[HIGH-W1 PLAN]</button>
             <button onclick="runAiMacro('emergency_2h')" class="px-2 py-1 border border-[#FF3333] text-[#FF3333] hover:bg-[#FF3333] hover:text-black text-[10px] font-bold">[2-HR EMERGENCY]</button>
-            <button onclick="runAiMacro('exam_prox')" class="px-2 py-1 border border-[#FFB800] text-[#FFB800] hover:bg-[#FFB800] hover:text-black text-[10px] font-bold">[EXAM PROXIMITY]</button>
+            <button onclick="runAiMacro('exam_prox')" class="px-2 py-1 border border-[#FFB800] text-[#FFB800] hover:bg-[#FFB800] hover:text-black text-[10px] font-bold">[SCORE PREDICTION]</button>
             <button onclick="runAiMacro('leak_autopsy')" class="px-2 py-1 border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black text-[10px] font-bold">[LEAK AUTOPSY]</button>
             <button onclick="runAiMacro('next_move')" class="ml-auto px-2.5 py-1 bb-bar-green text-[10px] hover:opacity-90">ANALYZE NEXT MOVE &lt;GO&gt;</button>
           </div>
           <!-- AI Output Terminal -->
           <div id="term-ai-output" class="ai-output p-2.5 bg-black text-[#F0F0F0] text-[11px] leading-relaxed max-h-[290px] overflow-y-auto flex-1 font-mono">
-            <div class="bb-muted">&gt; EИIGMA-0 QUANT AI STANDING BY.</div>
-            <div class="bb-muted">&gt; LOG ANY RESULT IN PANEL [1] OR [3], OR CLICK A MACRO ABOVE TO COMPUTE YOUR NEXT OPTIMAL MOVE.</div>
+            <div class="bb-muted">&gt; EИIGMA-0 QUANT AI STANDING BY (CLEAN NO-BASELINE MODE).</div>
+            <div class="bb-muted">&gt; SIGN IN WITH SUPERSYNC TO SYNC ACROSS DEVICES, LEARN HIGH-W1 CHAPTERS, AND LOG DAILY SCORES FOR TREND PREDICTION.</div>
           </div>
           <!-- Quick AI Prompt Bar -->
           <form onsubmit="handleQuickAiAsk(event, 'term-ai-input')" class="flex border-t border-[#2A2A2A] bg-[#0A0A0A]">
             <span class="px-2 py-1.5 bb-cyan font-bold text-[11px]">AI&gt;</span>
-            <input type="text" id="term-ai-input" placeholder="Ask Strategist (e.g. 'Bombed Chem Eq, 3 hrs left today')..."
+            <input type="text" id="term-ai-input" placeholder="Ask Strategist (e.g. 'Which high-weightage chapter next?')..."
               class="w-full bg-transparent text-[#F0F0F0] placeholder-[#555555] text-[11px] py-1 px-1 focus:outline-none" />
             <button type="submit" class="bb-bar-cyan px-3 py-1 text-[10px] hover:opacity-90">ASK &lt;GO&gt;</button>
           </form>
@@ -293,16 +367,19 @@
           <div id="q3-timeline-list" class="p-2 space-y-1.5 max-h-[340px] overflow-y-auto flex-1"></div>
         </div>
 
-        <!-- QUADRANT 4: TOP E0 ORDER BOOK + TODAY'S EXECUTION LOG -->
+        <!-- QUADRANT 4: LEARN QUEUE + TODAY'S EXECUTION LOG -->
         <div class="bb-panel flex flex-col">
           <div class="bb-bar-green px-2.5 py-1 flex items-center justify-between text-[11px] uppercase">
-            <span>[4] HIGH-ROI ORDER BOOK (TOP E0) &amp; EXECUTION TAPE</span>
-            <button onclick="switchView('matrix')" class="px-1.5 py-0.5 bg-black text-[#00FF66] border border-[#00FF66] text-[10px] hover:bg-[#00FF66] hover:text-black">FULL 84 [F4]</button>
+            <span>[4] LEARN QUEUE &amp; EXECUTION TAPE</span>
+            <div class="flex items-center gap-1.5">
+              <button id="q4-sort-btn" onclick="toggleQ4Sort()" class="px-1.5 py-0.5 bg-black text-[#FF9900] border border-[#FF9900] text-[10px] hover:bg-[#FF9900] hover:text-black">SORT: PATH AUTO</button>
+              <button onclick="switchView('matrix')" class="px-1.5 py-0.5 bg-black text-[#00FF66] border border-[#00FF66] text-[10px] hover:bg-[#00FF66] hover:text-black">FULL 84 [F4]</button>
+            </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#2A2A2A] flex-1">
-            <!-- Top Unstudied Sprints -->
+            <!-- Top Unstudied Sprints Ordered by User Strategy -->
             <div class="p-2 space-y-1.5 max-h-[340px] overflow-y-auto">
-              <div class="text-[10px] bb-amber font-bold uppercase border-b border-[#2A2A2A] pb-1">TOP UNSTUDIED BY E0 (OFFENSE)</div>
+              <div id="q4-queue-title" class="text-[10px] bb-amber font-bold uppercase border-b border-[#2A2A2A] pb-1">LEARN NEXT (UNSTUDIED QUEUE)</div>
               <div id="q4-top-e0-list" class="space-y-1.5"></div>
             </div>
             <!-- Today's Execution Log -->
@@ -496,9 +573,55 @@
     </section>
 
     <!-- ================================================================= -->
-    <!-- VIEW F5: MOCK LADDER, CHARTS & 48-DAY ROADMAP (MOCKS)             -->
+    <!-- VIEW F5: STRATEGY BUILDER, MOCKS, CHARTS & ALGORITHMIC ROADMAP    -->
     <!-- ================================================================= -->
     <section id="view-mocks" class="hidden space-y-2">
+      <!-- INDIVIDUAL ROADMAP & TEST CADENCE INPUTS -->
+      <div class="bb-panel border-[#FF9900] p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2A2A] pb-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bb-amber font-bold uppercase text-xs">INDIVIDUAL STUDY STRATEGY &amp; TEST FREQUENCY INPUTS</span>
+            <span id="f5-pref-lock-badge" class="hidden px-1.5 py-0.5 bg-[#1A0505] border border-[#FF3333] text-[#FF3333] text-[10px] font-bold"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="f5-pref-lock-btn" onclick="lockPreferencesUntilNextExam()" class="px-2 py-0.5 border border-[#FF9900] text-[#FF9900] hover:bg-[#FF9900] hover:text-black text-[10px] font-bold">LOCK PREFS TILL NEXT EXAM</button>
+            <button onclick="reopenBaselineSetup()" class="px-2 py-0.5 border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black text-[10px] font-bold">OPEN SETUP BANNER</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+          <div class="bg-black border border-[#2A2A2A] p-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] bb-muted">CHAPTER PROGRESSION PATH</div>
+              <div class="font-bold text-white">BASICS vs HIGH WEIGHTAGE</div>
+            </div>
+            <select id="f5-study-path" onchange="setStudyPath(this.value)"
+              class="bg-[#0A0A0A] border border-[#00E5FF] px-2 py-1 text-xs text-[#00E5FF] font-bold focus:outline-none">
+              <option value="high_weightage">HIGH WEIGHTAGE FIRST</option>
+              <option value="basics_first">BASICS FIRST</option>
+            </select>
+          </div>
+          <div class="bg-black border border-[#2A2A2A] p-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] bb-muted">WEEKLY TEST CADENCE</div>
+              <div class="font-bold text-white">TESTS PER WEEK (0–7)</div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="f5-tests-dec" onclick="setTestsPerWeek((appState.testsPerWeek||0)-1)" class="px-2 py-1 border border-[#333333] hover:border-[#FF9900] text-[#FF9900] font-bold">-</button>
+              <input type="number" id="f5-tests-pw" min="0" max="7" onchange="setTestsPerWeek(this.value)"
+                class="w-12 bg-[#0A0A0A] border border-[#00FF66] px-1.5 py-1 text-center text-[#00FF66] font-bold focus:outline-none" />
+              <button id="f5-tests-inc" onclick="setTestsPerWeek((appState.testsPerWeek||0)+1)" class="px-2 py-1 border border-[#333333] hover:border-[#FF9900] text-[#FF9900] font-bold">+</button>
+            </div>
+          </div>
+          <div class="bg-black border border-[#2A2A2A] p-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] bb-muted">ACTIVE MOCK TESTS</div>
+              <div id="f5-mock-count-label" class="font-bold bb-amber">0 CUSTOM MOCKS</div>
+            </div>
+            <button onclick="loadTemplateMocks()" class="px-2 py-1 border border-[#555555] text-[#CCCCCC] hover:border-[#FF9900] hover:text-[#FF9900] text-[10px] font-bold">+ TEMPLATE MOCKS</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Subject W1 Coverage -->
       <div class="bb-panel p-3">
         <div class="flex items-center justify-between mb-2">
@@ -508,13 +631,25 @@
         <div id="subject-progress-grid" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
       </div>
 
+      <!-- PREDICTION ENGINE PANEL: KALMAN + DAMPED LEARNING ODE -->
+      <div class="bb-panel border-[#00E5FF] p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="bb-cyan font-bold uppercase text-xs">NEXT EXAM SCORE PREDICTION // KALMAN + DAMPED ASYMPTOTIC LEARNING ODE</span>
+          <span class="text-[10px] bb-muted">GREEN: ACTUAL | DOTTED CYAN: CONCAVE ODE PATH | DOTTED RED: P10 FLOOR | DASHED AMBER: GOAL</span>
+        </div>
+        <div id="prediction-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-[11px]"></div>
+        <div class="bg-black border border-[#2A2A2A] p-2">
+          <svg id="prediction-ladder-svg" viewBox="0 0 900 240" class="w-full h-56 overflow-visible"></svg>
+        </div>
+      </div>
+
       <!-- Charts Grid -->
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
         <!-- Daily Score Chart -->
         <div class="bb-panel p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="bb-green font-bold uppercase text-xs">DAILY SCORE VS LINEAR GOAL (+4 PTS/DAY)</span>
-            <span class="text-[10px] bb-muted">GREEN: ACTUAL | CYAN: GOAL</span>
+            <span class="bb-green font-bold uppercase text-xs">DAILY TEST SCORE &amp; DOTTED FUTURE SLOPE PROJECTION</span>
+            <span class="text-[10px] bb-muted">GREEN: ACTUAL | DOTTED CYAN: TREND | DOTTED RED: MIN</span>
           </div>
           <div class="bg-black border border-[#2A2A2A] p-2">
             <svg id="daily-score-svg" viewBox="0 0 600 200" class="w-full h-44 overflow-visible"></svg>
@@ -522,7 +657,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#2A2A2A]">
             <div class="flex items-center gap-2">
               <span class="text-[11px] bb-muted">DATE:</span>
-              <input type="date" id="log-daily-date" min="2026-11-20" max="2026-12-09" class="bg-black border border-[#333333] px-2 py-1 text-xs text-[#00E5FF]" />
+              <input type="date" id="log-daily-date" min="2026-01-01" max="2027-12-31" class="bg-black border border-[#333333] px-2 py-1 text-xs text-[#00E5FF]" />
             </div>
             <div class="flex items-center gap-1.5">
               <input type="number" id="log-daily-val" min="0" max="300" placeholder="SCORE" class="w-24 bg-black border border-[#333333] px-2 py-1 text-xs text-[#00FF66]" />
@@ -531,15 +666,26 @@
           </div>
         </div>
 
-        <!-- Mock Ladder Chart + Table -->
+        <!-- Custom Mock Ladder Chart + Creator + Table -->
         <div class="bb-panel p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="bb-amber font-bold uppercase text-xs">MOCK TEST LADDER (75 → 250 / 300)</span>
-            <span class="text-[10px] bb-muted">RED: ACTUAL | AMBER: TARGET</span>
+            <span class="bb-amber font-bold uppercase text-xs">CUSTOM MOCK TEST LADDER (/ 300)</span>
+            <span class="text-[10px] bb-muted">RED: ACTUAL | DOTTED CYAN: PREDICTED | AMBER: GOAL</span>
           </div>
           <div class="bg-black border border-[#2A2A2A] p-2">
             <svg id="mock-ladder-svg" viewBox="0 0 600 200" class="w-full h-44 overflow-visible"></svg>
           </div>
+          <!-- Add Custom Mock Test Form -->
+          <form onsubmit="handleAddMockSubmit(event)" class="bg-black border border-[#333333] p-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="bb-cyan font-bold text-[10px] uppercase">+ ADD MOCK:</span>
+            <input type="text" id="new-mock-name" maxlength="40" placeholder="Name (e.g. AITS-1)" required
+              class="flex-1 min-w-[110px] bg-[#0A0A0A] border border-[#333333] focus:border-[#00E5FF] px-2 py-1 text-xs text-white focus:outline-none" />
+            <input type="date" id="new-mock-date" min="2026-01-01" max="2027-12-31" required
+              class="bg-[#0A0A0A] border border-[#333333] focus:border-[#00E5FF] px-1.5 py-1 text-xs text-[#00E5FF] focus:outline-none" />
+            <input type="number" id="new-mock-goal" min="0" max="300" value="150" placeholder="GOAL" required
+              class="w-16 bg-[#0A0A0A] border border-[#333333] focus:border-[#FF9900] px-1.5 py-1 text-xs text-[#FF9900] text-right focus:outline-none" />
+            <button type="submit" class="bb-bar-cyan px-2.5 py-1 text-[11px]">+ ADD &lt;GO&gt;</button>
+          </form>
           <div class="overflow-x-auto border border-[#2A2A2A]">
             <table class="w-full text-left text-[11px]">
               <thead class="bg-[#111111] text-[#FF9900] border-b border-[#2A2A2A]">
@@ -548,8 +694,9 @@
                   <th class="py-1.5 px-2">DATE</th>
                   <th class="py-1.5 px-2">GOAL</th>
                   <th class="py-1.5 px-2">ACTUAL</th>
-                  <th class="py-1.5 px-2">PRIMARY LEAK</th>
+                  <th class="py-1.5 px-2">LEAK</th>
                   <th class="py-1.5 px-2 text-right">DELTA</th>
+                  <th class="py-1.5 px-1 text-center">DEL</th>
                 </tr>
               </thead>
               <tbody id="mock-ladder-tbody" class="divide-y divide-[#1E1E1E] bg-black"></tbody>
@@ -558,27 +705,13 @@
         </div>
       </div>
 
-      <!-- 48-Day 4-Phase Roadmap -->
-      <div class="bb-panel p-3">
-        <div class="bb-amber font-bold uppercase text-xs mb-2">48-DAY EXECUTION ROADMAP (29 NOV 2026 – 15 JAN 2027)</div>
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2 text-[11px]">
-          <div class="bg-black border border-[#00E5FF] p-2.5">
-            <div class="bb-cyan font-bold mb-1">PHASE 1 · 29 NOV – 05 DEC [JRTS-2 &amp; LVL1]</div>
-            <div class="text-[#CCCCCC]">Clear 0% leaks (Chem Eq, Complex, P&amp;C) + Top 10 E0 (d&amp;f Block, Dual Nature, 3D Geo, Vector, Coord). Target: <strong class="bb-cyan">125</strong>.</div>
-          </div>
-          <div class="bg-black border border-[#00FF66] p-2.5">
-            <div class="bb-green font-bold mb-1">PHASE 2 · 06 DEC – 21 DEC [JRTS-3 &amp; LVL2]</div>
-            <div class="text-[#CCCCCC]">2 new ch/day (Magnetism, Current, Optics, GOC, Amines, Electrochem, DE) with &ge;70% acc gate. Target: <strong class="bb-green">200</strong>.</div>
-          </div>
-          <div class="bg-black border border-[#FF9900] p-2.5">
-            <div class="bb-amber font-bold mb-1">PHASE 3 · 22 DEC – 05 JAN [LVL3]</div>
-            <div class="text-[#CCCCCC]">Finish remaining Mains syllabus (Carbonyls, Biomolecules, Conics, Integration, SHM/Waves, Semi). Target: <strong class="bb-amber">225</strong>.</div>
-          </div>
-          <div class="bg-black border border-[#D946EF] p-2.5">
-            <div class="text-[#D946EF] font-bold mb-1">PHASE 4 · 06 JAN – 15 JAN [LVL4 PEAK]</div>
-            <div class="text-[#CCCCCC]">Zero new Mains theory. Focus Advanced-only topics &amp; push 3★ → 5★ mastery. Target: <strong class="text-[#D946EF]">250</strong>.</div>
-          </div>
+      <!-- Algorithmic Dynamic Execution Roadmap -->
+      <div class="bb-panel border-[#00FF66]/60 p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="bb-green font-bold uppercase text-xs" id="dynamic-roadmap-title">ALGORITHMIC EXECUTION ROADMAP</span>
+          <span class="text-[10px] bb-cyan font-bold" id="dynamic-roadmap-meta"></span>
         </div>
+        <div id="dynamic-roadmap-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2 text-[11px]"></div>
       </div>
     </section>
 
@@ -868,52 +1001,8 @@
       ]
     };
 
-    const INITIAL_OVERRIDES = {
-      "Units & Dimensions": { status: "known", studied: "2026-11-22", revDate: "2026-11-27", stars: 1, acc: 77.78 },
-      "Sets & Relations":   { status: "known", studied: "2026-11-22", revDate: "2026-11-27", stars: 1, acc: null },
-      "Mole Concept":       { status: "known", studied: "2026-11-22", revDate: "2026-11-27", stars: 1, acc: 100 },
-      "Experimental Physics": { status: "known", studied: "2026-11-23", revDate: "2026-11-28", stars: 1, acc: null },
-      "Atomic Structure":   { status: "known", studied: "2026-11-23", revDate: "2026-11-28", stars: 1, acc: 50 },
-      "Quadratic Equations":{ status: "known", studied: "2026-11-23", revDate: "2026-11-28", stars: 0, acc: 100 },
-      "Periodic Table":     { status: "known", studied: "2026-11-24", revDate: "2026-11-28", stars: 0, acc: 75 },
-      "Motion in 1D":       { status: "known", studied: "2026-11-24", revDate: "2026-11-28", stars: 1, acc: 88.24 },
-      "P & C":              { status: "known", studied: "2026-11-24", revDate: "2026-11-29", stars: 1, acc: 0 },
-      "Motion in 2D":       { status: "known", studied: "2026-11-25", revDate: "2026-11-30", stars: 1, acc: 100 },
-      "Chemical Bonding":   { status: "known", studied: "2026-11-25", revDate: "2026-11-30", stars: 0, acc: 75 },
-      "Binomial Theorem":   { status: "known", studied: "2026-11-25", revDate: "2026-11-30", stars: 1, acc: null },
-      "Work, Energy, Power":{ status: "known", studied: "2026-11-27", revDate: "2026-12-02", stars: 1, acc: 69.97 },
-      "Chemical Equilibrium": { status: "known", studied: "2026-11-27", revDate: "2026-12-02", stars: 1, acc: 0 },
-      "Complex Numbers":    { status: "known", studied: "2026-11-27", revDate: "2026-12-02", stars: 0, acc: 0 },
-      "Electrostatics":     { status: "unknown", studied: null, revDate: null, stars: 0, acc: 80 },
-      "Chemical Kinetics":  { status: "unknown", studied: null, revDate: null, stars: 0, acc: 100 },
-      "Determinants":       { status: "unknown", studied: null, revDate: null, stars: 0, acc: 100 }
-    };
-
-    const INITIAL_DAILY_SCORES = [
-      { date: "2026-11-20", score: 0, goal: 4 },
-      { date: "2026-11-21", score: 0, goal: 8 },
-      { date: "2026-11-22", score: 45, goal: 12 },
-      { date: "2026-11-23", score: 58, goal: 16 },
-      { date: "2026-11-24", score: 69, goal: 20 },
-      { date: "2026-11-25", score: 24, goal: 23 },
-      { date: "2026-11-26", score: 59, goal: 28 },
-      { date: "2026-11-27", score: 21, goal: 32 },
-      { date: "2026-11-28", score: null, goal: 36 },
-      { date: "2026-11-29", score: null, goal: 40 },
-      { date: "2026-11-30", score: null, goal: 44 },
-      { date: "2026-12-01", score: null, goal: 48 },
-      { date: "2026-12-02", score: null, goal: 52 },
-      { date: "2026-12-03", score: null, goal: 56 },
-      { date: "2026-12-04", score: null, goal: 60 },
-      { date: "2026-12-05", score: null, goal: 64 },
-      { date: "2026-12-06", score: null, goal: 68 },
-      { date: "2026-12-07", score: null, goal: 72 },
-      { date: "2026-12-08", score: null, goal: 76 },
-      { date: "2026-12-09", score: null, goal: 80 }
-    ];
-
-    const INITIAL_MOCKS = [
-      { id: "lvl0", name: "LvL 0", date: "2026-11-27", goal: 75, score: 60, leakTag: "" },
+    const TEMPLATE_MOCKS = [
+      { id: "lvl0", name: "LvL 0", date: "2026-11-27", goal: 75, score: null, leakTag: "" },
       { id: "jrts2", name: "JRTS-2", date: "2026-11-29", goal: 100, score: null, leakTag: "" },
       { id: "lvl1", name: "LvL 1", date: "2026-12-05", goal: 125, score: null, leakTag: "" },
       { id: "jrts3", name: "JRTS-3", date: "2026-12-13", goal: 150, score: null, leakTag: "" },
@@ -921,6 +1010,25 @@
       { id: "lvl3", name: "LvL 3", date: "2027-01-05", goal: 225, score: null, leakTag: "" },
       { id: "lvl4", name: "LvL 4", date: "2027-01-15", goal: 250, score: null, leakTag: "" }
     ];
+
+    // Prerequisite Foundation sequence for "Basics First" progression
+    const FOUNDATION_ORDER = [
+      // Tier 1: Essential Math, Physics & Chemistry prerequisites
+      84, 13, 83, 52, 19, 64, 44, 60, 82, // Maths Basics
+      2, 63, 9, 56, 20, 47, 21,            // Physics Basics
+      22, 72, 45, 10, 36, 18,              // Chemistry Basics
+      // Tier 2: Core Syllabus Building Blocks
+      42, 43, 70, 80, 81, 77, 67, 79, 14, 40, 54, 48, 51, 27, 38,
+      78, 49, 33, 69, 16, 71, 46, 17, 61, 75, 8, 53, 26,
+      35, 24, 66, 12, 30, 41, 65, 11, 76, 57,
+      // Tier 3: High-Yield Synthesis & Advanced Applications
+      6, 29, 5, 4, 58,
+      15, 73, 62, 31, 23, 32, 34, 3, 25, 37, 50,
+      68, 39, 74, 28, 55, 1, 7, 59
+    ];
+    const BASICS_RANK = Object.fromEntries(FOUNDATION_ORDER.map((id, idx) => [id, idx]));
+    const BASICS_TIER1_END = 22; // First 22 IDs are Tier 1 Foundations
+    const BASICS_TIER2_END = 60; // Next 38 IDs are Tier 2 Core; rest are Tier 3 Synthesis
 
     const DEFAULT_GCAL_CONFIG = {
       dayStart: "07:00",
@@ -935,11 +1043,23 @@
       autoBlockMocks: true
     };
 
-    const STORAGE_KEY = "enigma0_bloomberg_tui_v1";
+    const LEGACY_STORAGE_KEY = "enigma0_bloomberg_tui_v1";
+    const SUPERSYNC_PREFIX = "enigma0_supersync_v2_";
+    const API_KEY_STORAGE = "enigma0_custom_api_key_v1";
 
     // =========================================================================
-    // 2. STATE & PERSISTENCE
+    // 2. STATE & PER-USER SUPERSYNC PERSISTENCE (NO BASELINE)
     // =========================================================================
+    let currentAuthUser = null;
+    let q4SortMode = "auto"; // "auto" | "basics" | "w1" | "e0"
+    let setupBannerDismissed = false;
+    let setupBannerForceOpen = false;
+
+    function getUserStorageKey() {
+      const uid = currentAuthUser?.uid || "guest";
+      return `${SUPERSYNC_PREFIX}${uid}`;
+    }
+
     function getClampedTodayISO() {
       const now = new Date();
       const y = now.getFullYear();
@@ -954,44 +1074,90 @@
     let appState = {};
 
     function buildFreshState() {
-      const chapters = BASE_CHAPTERS.map(ch => {
-        const ov = INITIAL_OVERRIDES[ch.name];
-        return {
-          ...ch,
-          status: ov ? ov.status : "unstudied",
-          studied: ov ? ov.studied : null,
-          revDate: ov ? ov.revDate : null,
-          stars: ov ? ov.stars : 0,
-          acc: ov ? ov.acc : null
-        };
-      });
+      const chapters = BASE_CHAPTERS.map(ch => ({
+        ...ch,
+        status: "unstudied",
+        studied: null,
+        revDate: null,
+        stars: 0,
+        acc: null
+      }));
+      let savedKey = "";
+      try { savedKey = localStorage.getItem(API_KEY_STORAGE) || ""; } catch (_) {}
       return {
         simDate: getClampedTodayISO(),
         activeView: "term",
+        learnMode: "offense",
+        studyPath: "high_weightage",
+        testsPerWeek: 2,
+        baselineConfigured: false,
+        prefsLockedUntil: "",
         chapters,
-        dailyScores: JSON.parse(JSON.stringify(INITIAL_DAILY_SCORES)),
-        mocks: JSON.parse(JSON.stringify(INITIAL_MOCKS)),
+        dailyScores: [],
+        mocks: [],
         checkedTopics: {},
         chapterNotes: {},
         actualMinsByDate: {},
-        floorDoneByDate: {},   // { "2026-12-01": { "floorKey": true } }
-        execLogByDate: {},     // { "2026-12-01": [ { time, chapter, action, acc, note } ] }
+        floorDoneByDate: {},
+        execLogByDate: {},
         gcalConfig: JSON.parse(JSON.stringify(DEFAULT_GCAL_CONFIG)),
         gcalTaskOverrides: {},
         autoThink: true,
-        customApiKey: "",
+        customApiKey: savedKey,
         apiModel: "gemini-3-flash-preview",
         lastAiResponse: ""
       };
     }
 
+    function hasUserData(st) {
+      if (!st) return false;
+      const anyChapter = Array.isArray(st.chapters) && st.chapters.some(
+        c => c.status !== "unstudied" || c.acc !== null || c.stars > 0
+      );
+      const anyDaily = Array.isArray(st.dailyScores) && st.dailyScores.some(d => d.score !== null);
+      const anyMock = Array.isArray(st.mocks) && st.mocks.length > 0;
+      const anyLogs = st.execLogByDate && Object.keys(st.execLogByDate).length > 0;
+      const anyNotes = st.chapterNotes && Object.keys(st.chapterNotes).length > 0;
+      const anyMins = st.actualMinsByDate && Object.keys(st.actualMinsByDate).length > 0;
+      return anyChapter || anyDaily || anyMock || anyLogs || anyNotes || anyMins || !!st.baselineConfigured;
+    }
+
+    function normalizeLoadedState(parsed) {
+      const fresh = buildFreshState();
+      const merged = { ...fresh, ...parsed };
+      if (!Array.isArray(merged.chapters) || merged.chapters.length !== 84) {
+        merged.chapters = fresh.chapters;
+      }
+      if (!Array.isArray(merged.dailyScores)) merged.dailyScores = [];
+      if (!Array.isArray(merged.mocks)) merged.mocks = [];
+      merged.mocks.sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+      if (!merged.learnMode) merged.learnMode = "offense";
+      if (merged.studyPath !== "basics_first" && merged.studyPath !== "high_weightage") {
+        merged.studyPath = "high_weightage";
+      }
+      const rawFreq = Number(merged.testsPerWeek);
+      merged.testsPerWeek = Number.isFinite(rawFreq) ? Math.max(0, Math.min(7, Math.round(rawFreq))) : 2;
+      merged.baselineConfigured = Boolean(merged.baselineConfigured);
+      const rawLock = typeof merged.prefsLockedUntil === "string" ? merged.prefsLockedUntil.trim() : "";
+      merged.prefsLockedUntil = /^\d{4}-\d{2}-\d{2}$/.test(rawLock) && merged.simDate < rawLock ? rawLock : "";
+      return merged;
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(getUserStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.chapters) && parsed.chapters.length === 84) {
-            appState = { ...buildFreshState(), ...parsed };
+            appState = normalizeLoadedState(parsed);
+            return;
+          }
+        }
+        const guestRaw = localStorage.getItem(`${SUPERSYNC_PREFIX}guest`);
+        if (guestRaw && currentAuthUser) {
+          const guestParsed = JSON.parse(guestRaw);
+          if (hasUserData(guestParsed)) {
+            appState = normalizeLoadedState(guestParsed);
             return;
           }
         }
@@ -999,15 +1165,88 @@
         console.warn("State load fallback:", e);
       }
       appState = buildFreshState();
-      saveState();
+      saveState(false, true);
     }
 
-    function saveState() {
+    function saveState(immediateCloud = false, skipCloud = false) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (appState.customApiKey !== undefined) {
+          localStorage.setItem(API_KEY_STORAGE, appState.customApiKey || "");
+        }
+        const localCopy = { ...appState };
+        localStorage.setItem(getUserStorageKey(), JSON.stringify(localCopy));
       } catch (e) {
         console.warn("LocalStorage save error:", e);
       }
+      if (!skipCloud && window.EnigmaSuperSync && currentAuthUser) {
+        window.EnigmaSuperSync.scheduleSave(appState, immediateCloud);
+      }
+    }
+
+    function applyRemoteWorkspace(remoteData) {
+      if (!remoteData) return;
+      const fresh = buildFreshState();
+      const progressMap = remoteData.chapterProgress || {};
+      const chapters = BASE_CHAPTERS.map(ch => {
+        const p = progressMap[String(ch.id)];
+        return {
+          ...ch,
+          status: p && (p.status === "known" || p.status === "unknown") ? p.status : "unstudied",
+          studied: p?.studied || null,
+          revDate: p?.revDate || null,
+          stars: typeof p?.stars === "number" ? p.stars : 0,
+          acc: typeof p?.acc === "number" ? p.acc : null
+        };
+      });
+
+      const dailyMap = remoteData.dailyScores || {};
+      const dailyScores = Object.entries(dailyMap)
+        .map(([date, val]) => ({
+          date,
+          score: typeof val?.score === "number" ? val.score : null,
+          goal: typeof val?.goal === "number" ? val.goal : 48
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const mocksMap = remoteData.mocks || {};
+      const mocks = Object.entries(mocksMap)
+        .map(([id, rm]) => ({
+          id: String(rm?.id || id),
+          name: String(rm?.name || "MOCK"),
+          date: String(rm?.date || fresh.simDate),
+          goal: typeof rm?.goal === "number" ? rm.goal : 150,
+          score: typeof rm?.score === "number" ? rm.score : null,
+          leakTag: String(rm?.leakTag || "")
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      appState = normalizeLoadedState({
+        ...fresh,
+        simDate: remoteData.simDate || fresh.simDate,
+        activeView: remoteData.activeView || fresh.activeView,
+        learnMode: remoteData.learnMode || "offense",
+        studyPath: remoteData.studyPath || "high_weightage",
+        testsPerWeek: typeof remoteData.testsPerWeek === "number" ? remoteData.testsPerWeek : 2,
+        baselineConfigured: Boolean(remoteData.baselineConfigured),
+        prefsLockedUntil: typeof remoteData.prefsLockedUntil === "string" ? remoteData.prefsLockedUntil : "",
+        autoThink: remoteData.autoThink !== undefined ? !!remoteData.autoThink : true,
+        apiModel: remoteData.apiModel || "gemini-3-flash-preview",
+        lastAiResponse: remoteData.lastAiResponse || "",
+        chapters,
+        dailyScores,
+        mocks,
+        chapterNotes: remoteData.chapterNotes || {},
+        actualMinsByDate: remoteData.actualMinsByDate || {},
+        floorDoneByDate: remoteData.floorDoneByDate || {},
+        execLogByDate: remoteData.execLogByDate || {},
+        gcalConfig: remoteData.gcalConfig && remoteData.gcalConfig.dayStart
+          ? remoteData.gcalConfig
+          : fresh.gcalConfig,
+        gcalTaskOverrides: remoteData.gcalTaskOverrides || {}
+      });
+      saveState(false, true);
+      switchView(appState.activeView || "term");
+      renderAll();
     }
 
     // =========================================================================
@@ -1087,44 +1326,105 @@
     }
 
     // =========================================================================
-    // 4. EXAM-PROXIMITY BARE MINIMUM ENGINE
+    // 4. BASICS vs HIGH-WEIGHTAGE LEARNING & TEST CADENCE FLOOR ENGINE
     // =========================================================================
+    function getChapterFoundationTier(ch) {
+      const rank = BASICS_RANK[ch.id] ?? 99;
+      if (rank < BASICS_TIER1_END) return 1;
+      if (rank < BASICS_TIER2_END) return 2;
+      return 3;
+    }
+
+    function computeLearnScore(ch, pathOverride = null) {
+      const path = pathOverride || appState.studyPath || "high_weightage";
+      if (path === "basics_first") {
+        const rank = BASICS_RANK[ch.id] ?? 99;
+        const tier = getChapterFoundationTier(ch);
+        const tierBonus = tier === 1 ? 300 : tier === 2 ? 150 : 0;
+        const seqBonus = Math.max(0, 90 - rank);
+        return +(tierBonus + seqBonus + ch.w1 * 0.08 + computeE0(ch) * 0.5).toFixed(2);
+      }
+      // High-weightage first: balances total weightage (w1) with efficiency (E0)
+      return +(ch.w1 * 0.14 + computeE0(ch)).toFixed(2);
+    }
+
+    function isScheduledTestDay(isoDate, testsPerWeek) {
+      const freq = Math.max(0, Math.min(7, Number(testsPerWeek) || 0));
+      if (freq <= 0) return false;
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun .. 6=Sat
+      const patterns = {
+        1: [0],
+        2: [3, 0],
+        3: [2, 4, 0],
+        4: [1, 3, 5, 0],
+        5: [1, 2, 4, 5, 0],
+        6: [1, 2, 3, 4, 5, 0],
+        7: [0, 1, 2, 3, 4, 5, 6]
+      };
+      return (patterns[freq] || []).includes(dow);
+    }
+
     function computeBareMinimumEngine(simDate) {
-      const upcomingMock = appState.mocks.find(m => m.date >= simDate) || appState.mocks[appState.mocks.length - 1];
-      const daysToMock = upcomingMock ? diffDays(simDate, upcomingMock.date) : 99;
+      const sortedMocks = [...(appState.mocks || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const upcomingMock = sortedMocks.find(m => m.date >= simDate) || sortedMocks[sortedMocks.length - 1] || null;
+      const daysToMock = upcomingMock ? Math.max(0, diffDays(simDate, upcomingMock.date)) : 99;
+      const learnMode = appState.learnMode || "offense";
+      const studyPath = appState.studyPath || "high_weightage";
+      const testsPerWeek = Number(appState.testsPerWeek) || 0;
+      const knownCount = appState.chapters.filter(c => c.status === "known").length;
+      const pathTag = studyPath === "basics_first" ? "BASICS" : "HIGH-W1";
 
       const rescueLeaks = appState.chapters
         .filter(c => c.status === "known" && c.acc !== null && c.acc < 60)
-        .map(c => ({ ...c, e0: computeE0(c) }))
-        .sort((a, b) => b.e0 - a.e0);
+        .map(c => ({ ...c, e0: computeE0(c), fTier: getChapterFoundationTier(c), learnScore: computeLearnScore(c) }))
+        .sort((a, b) => b.w1 - a.w1 || b.e0 - a.e0);
 
       const rescueAndUnver = appState.chapters
         .filter(c => c.status === "known" && (c.acc === null || c.acc < 60))
-        .map(c => ({ ...c, e0: computeE0(c) }))
-        .sort((a, b) => b.e0 - a.e0);
+        .map(c => ({ ...c, e0: computeE0(c), fTier: getChapterFoundationTier(c), learnScore: computeLearnScore(c) }))
+        .sort((a, b) => b.w1 - a.w1 || b.e0 - a.e0);
 
       const unstudied = appState.chapters
         .filter(c => c.status === "unstudied")
-        .map(c => ({ ...c, e0: computeE0(c) }))
-        .sort((a, b) => b.e0 - a.e0);
+        .map(c => ({ ...c, e0: computeE0(c), fTier: getChapterFoundationTier(c), learnScore: computeLearnScore(c) }))
+        .sort((a, b) => b.learnScore - a.learnScore || b.w1 - a.w1);
 
       const unknownReady = appState.chapters
         .filter(c => c.status === "unknown")
-        .map(c => ({ ...c, e0: computeE0(c) }))
-        .sort((a, b) => b.e0 - a.e0);
+        .map(c => ({ ...c, e0: computeE0(c), fTier: getChapterFoundationTier(c), learnScore: computeLearnScore(c) }))
+        .sort((a, b) => b.learnScore - a.learnScore || b.e0 - a.e0);
 
       const dueSrs = appState.chapters
         .filter(c => c.status === "known" && c.revDate && c.revDate <= simDate)
-        .map(c => ({ ...c, e0: computeE0(c) }))
-        .sort((a, b) => a.revDate.localeCompare(b.revDate) || b.prio - a.prio);
+        .map(c => ({ ...c, e0: computeE0(c), fTier: getChapterFoundationTier(c), learnScore: computeLearnScore(c) }))
+        .sort((a, b) => b.w1 - a.w1 || a.revDate.localeCompare(b.revDate));
 
-      let tier = "BUILD PHASE";
+      let tier = `BUILD PHASE [${pathTag}]`;
       let tierTone = "green";
       let floorItems = [];
       const doneMap = appState.floorDoneByDate[simDate] || {};
+      const hasDailyScoreToday = (appState.dailyScores || []).some(d => d.date === simDate && d.score !== null);
 
-      if (daysToMock === 0) {
-        tier = "T-0 EXAM DAY [NEW CHAPTERS LOCKED]";
+      const pushSprintItem = (ch, minsOverride = null) => {
+        if (!ch) return;
+        const estMins = minsOverride || Math.max(45, Math.min(120, Math.round((ch.size * 0.6 * 60) / 5) * 5));
+        const badge = studyPath === "basics_first" ? `BASIC T${ch.fTier} · W1:${ch.w1}` : `HIGH-W1 (${ch.w1} Qs · E0 ${ch.e0})`;
+        floorItems.push({
+          key: `sprint_${ch.id}`,
+          kind: "sprint",
+          chap: ch,
+          title: `LEARN ${badge}: ${ch.name}`,
+          subj: ch.subj,
+          mins: estMins,
+          done: !!doneMap[`sprint_${ch.id}`]
+        });
+      };
+
+      const isMockToday = Boolean(upcomingMock && upcomingMock.date === simDate);
+
+      if (isMockToday) {
+        tier = "T-0 EXAM DAY [EXECUTION]";
         tierTone = "red";
         floorItems.push({
           key: `mock_${upcomingMock.id}`,
@@ -1143,8 +1443,8 @@
           mins: 20,
           done: !!doneMap[`sweep_${simDate}`]
         });
-      } else if (daysToMock >= 1 && daysToMock <= 2) {
-        tier = `T-${daysToMock} CRITICAL PROXIMITY [TAPER ACTIVE]`;
+      } else if (upcomingMock && daysToMock >= 1 && daysToMock <= 2 && learnMode === "taper") {
+        tier = `T-${daysToMock} CRITICAL PROXIMITY [TAPER MODE]`;
         tierTone = "red";
         rescueLeaks.slice(0, 2).forEach(ch => {
           floorItems.push({
@@ -1157,7 +1457,7 @@
             done: !!doneMap[`rescue_${ch.id}`]
           });
         });
-        dueSrs.forEach(ch => {
+        dueSrs.slice(0, 2).forEach(ch => {
           floorItems.push({
             key: `srs_${ch.id}`,
             kind: "srs",
@@ -1176,10 +1476,39 @@
           mins: 15,
           done: !!doneMap[`recall_${simDate}`]
         });
-      } else if (daysToMock >= 3 && daysToMock <= 5) {
-        tier = `T-${daysToMock} HIGH ALERT [PRE-MOCK PUSH]`;
+      } else if (upcomingMock && daysToMock >= 1 && daysToMock <= 2) {
+        tier = `T-${daysToMock} PRE-EXAM [${pathTag} + LEAK DEFENSE]`;
         tierTone = "amber";
-        rescueAndUnver.slice(0, 2).forEach(ch => {
+        if (unstudied[0]) pushSprintItem(unstudied[0], 60);
+        if (knownCount < 25 && unstudied[1]) pushSprintItem(unstudied[1], 50);
+        rescueLeaks.slice(0, 1).forEach(ch => {
+          floorItems.push({
+            key: `rescue_${ch.id}`,
+            kind: "rescue",
+            chap: ch,
+            title: `RESCUE LEAK (${ch.acc}%): ${ch.name}`,
+            subj: ch.subj,
+            mins: 40,
+            done: !!doneMap[`rescue_${ch.id}`]
+          });
+        });
+        dueSrs.slice(0, 2).forEach(ch => {
+          floorItems.push({
+            key: `srs_${ch.id}`,
+            kind: "srs",
+            chap: ch,
+            title: `SRS REVIEW (${ch.stars}★): ${ch.name}`,
+            subj: ch.subj,
+            mins: 25,
+            done: !!doneMap[`srs_${ch.id}`]
+          });
+        });
+      } else if (upcomingMock && daysToMock >= 3 && daysToMock <= 5) {
+        tier = `T-${daysToMock} HIGH ALERT [${pathTag} OFFENSE]`;
+        tierTone = "amber";
+        const sprintQuota = learnMode === "offense" ? 2 : 1;
+        unstudied.slice(0, sprintQuota).forEach(ch => pushSprintItem(ch));
+        rescueAndUnver.slice(0, 1).forEach(ch => {
           floorItems.push({
             key: `rescue_${ch.id}`,
             kind: "rescue",
@@ -1190,19 +1519,7 @@
             done: !!doneMap[`rescue_${ch.id}`]
           });
         });
-        if (unstudied[0]) {
-          const ch = unstudied[0];
-          floorItems.push({
-            key: `sprint_${ch.id}`,
-            kind: "sprint",
-            chap: ch,
-            title: `TOP E0 SPRINT (${ch.e0}): ${ch.name}`,
-            subj: ch.subj,
-            mins: Math.max(45, Math.round((ch.size * 0.65 * 60) / 5) * 5),
-            done: !!doneMap[`sprint_${ch.id}`]
-          });
-        }
-        dueSrs.slice(0, 3).forEach(ch => {
+        dueSrs.slice(0, 2).forEach(ch => {
           floorItems.push({
             key: `srs_${ch.id}`,
             kind: "srs",
@@ -1214,8 +1531,22 @@
           });
         });
       } else {
-        tier = `T-${daysToMock} BUILD PHASE [FULL OFFENSE]`;
+        tier = upcomingMock ? `T-${daysToMock} BUILD [${pathTag}]` : `ROADMAP BUILD [${pathTag}]`;
         tierTone = "green";
+        const sprintQuota = learnMode === "offense" ? 2 : 1;
+        unstudied.slice(0, sprintQuota).forEach(ch => pushSprintItem(ch));
+        if (unknownReady[0]) {
+          const ch = unknownReady[0];
+          floorItems.push({
+            key: `promote_${ch.id}`,
+            kind: "promote",
+            chap: ch,
+            title: `PROMOTE UNKNOWN (${ch.acc ?? "--"}%): ${ch.name}`,
+            subj: ch.subj,
+            mins: 35,
+            done: !!doneMap[`promote_${ch.id}`]
+          });
+        }
         if (rescueAndUnver[0]) {
           const ch = rescueAndUnver[0];
           floorItems.push({
@@ -1228,31 +1559,7 @@
             done: !!doneMap[`rescue_${ch.id}`]
           });
         }
-        if (unstudied[0]) {
-          const ch = unstudied[0];
-          floorItems.push({
-            key: `sprint_${ch.id}`,
-            kind: "sprint",
-            chap: ch,
-            title: `TOP E0 SPRINT (${ch.e0}): ${ch.name}`,
-            subj: ch.subj,
-            mins: Math.max(45, Math.round((ch.size * 0.65 * 60) / 5) * 5),
-            done: !!doneMap[`sprint_${ch.id}`]
-          });
-        }
-        if (unknownReady[0]) {
-          const ch = unknownReady[0];
-          floorItems.push({
-            key: `promote_${ch.id}`,
-            kind: "promote",
-            chap: ch,
-            title: `PROMOTE UNKNOWN (${ch.acc}%): ${ch.name}`,
-            subj: ch.subj,
-            mins: 35,
-            done: !!doneMap[`promote_${ch.id}`]
-          });
-        }
-        dueSrs.slice(0, 3).forEach(ch => {
+        dueSrs.slice(0, 2).forEach(ch => {
           floorItems.push({
             key: `srs_${ch.id}`,
             kind: "srs",
@@ -1262,6 +1569,18 @@
             mins: 25,
             done: !!doneMap[`srs_${ch.id}`]
           });
+        });
+      }
+
+      // Inject Scheduled Weekly Test Cadence Slot if configured for today (non-mock days)
+      if (!isMockToday && isScheduledTestDay(simDate, testsPerWeek)) {
+        floorItems.push({
+          key: `weeklytest_${simDate}`,
+          kind: "weeklytest",
+          title: `WEEKLY PRACTICE TEST (${testsPerWeek}/WK CADENCE) · LOG SCORE`,
+          subj: "Exam",
+          mins: 60,
+          done: hasDailyScoreToday || !!doneMap[`weeklytest_${simDate}`]
         });
       }
 
@@ -1279,7 +1598,6 @@
         statusTone = "amber";
       }
 
-      // PW Live hours today
       const pwToday = PW_SCHEDULE[simDate] || [];
       const cfg = appState.gcalConfig || DEFAULT_GCAL_CONFIG;
       const pwMins = pwToday.reduce((sum, lec) => {
@@ -1334,7 +1652,7 @@
       });
 
       if (cfg.autoBlockMocks) {
-        const mockToday = appState.mocks.find(m => m.date === simDate);
+        const mockToday = (appState.mocks || []).find(m => m.date === simDate);
         if (mockToday) {
           lockedEvents.push({
             type: "mock",
@@ -1349,7 +1667,6 @@
       }
       lockedEvents.sort((a, b) => a.startMins - b.startMins);
 
-      // Merge blocked
       const blocked = [];
       lockedEvents.forEach(ev => {
         const s = Math.max(dayStart, ev.startMins);
@@ -1368,13 +1685,12 @@
       });
       if (cur < dayEnd) freeWindows.push({ start: cur, end: dayEnd, cursor: cur, hasTask: false });
 
-      // Build tasks: Bare Minimum items first, then extra sprint if not T-0
       const bm = computeBareMinimumEngine(simDate);
       const tasks = [];
       const seenChapIds = new Set();
 
       bm.floorItems.forEach(item => {
-        if (item.kind === "mock") return; // already locked
+        if (item.kind === "mock") return;
         if (item.chap) seenChapIds.add(item.chap.id);
         const key = `${simDate}_${item.key}`;
         const ov = appState.gcalTaskOverrides[key] || {};
@@ -1391,25 +1707,27 @@
         });
       });
 
-      // Add 1 extra high-ROI sprint if daysToMock >= 3
-      if (bm.daysToMock >= 3) {
-        const extra = bm.unstudied.find(c => !seenChapIds.has(c.id));
-        if (extra) {
+      // Fill remaining capacity with sprints following user studyPath (up to 3 extra)
+      if (bm.daysToMock >= 1) {
+        const extraSprints = bm.unstudied.filter(c => !seenChapIds.has(c.id)).slice(0, 3);
+        const isBasics = (appState.studyPath || "high_weightage") === "basics_first";
+        extraSprints.forEach(extra => {
           const key = `${simDate}_extra_${extra.id}`;
           const ov = appState.gcalTaskOverrides[key] || {};
-          const dMins = Math.max(45, Math.round((extra.size * 0.65 * 60) / 5) * 5);
+          const dMins = Math.max(45, Math.min(120, Math.round((extra.size * 0.6 * 60) / 5) * 5));
+          const tag = isBasics ? `BASIC T${extra.fTier} · W1:${extra.w1}` : `HIGH-W1 ${extra.w1} · E0 ${extra.e0}`;
           tasks.push({
             key,
             isFloor: false,
             kind: "sprint",
             chap: extra,
             subj: extra.subj,
-            title: `[BONUS E0 ${extra.e0}] SPRINT: ${extra.name}`,
+            title: `[${tag}] LEARN: ${extra.name}`,
             mins: typeof ov.mins === "number" ? ov.mins : dMins,
             enabled: ov.enabled !== undefined ? ov.enabled : true,
-            details: `Bonus High-ROI Sprint | Subtopics: ${extra.topics}`
+            details: `Learn Sprint | Subtopics: ${extra.topics}`
           });
-        }
+        });
       }
 
       const scheduledTasks = [];
@@ -1518,10 +1836,22 @@
       if (kind === "sweep") {
         markFloorItemDone(floorKey);
         recordExecutionLog("Formula Sweep", "SWEEP DONE", null, note || "Completed");
-        saveState();
+        saveState(true);
         renderAll();
         showToast("FORMULA SWEEP LOGGED", "green");
         if (triggerAi || appState.autoThink) runAiMacro("next_move", { chapter: "Formula Sweep", acc: null, note });
+        return;
+      }
+
+      if (kind === "weeklytest") {
+        const val = parseFloat(rawAcc);
+        if (isNaN(val) || val < 0 || val > 300) {
+          return showToast("ENTER WEEKLY TEST SCORE (0-300)", "red");
+        }
+        markFloorItemDone(floorKey);
+        recordExecutionLog("Weekly Test", "WEEKLY TEST", val, note || `${appState.testsPerWeek}/wk cadence`);
+        upsertDailyScore(appState.simDate, val);
+        if (triggerAi || appState.autoThink) runAiMacro("next_move", { chapter: "Weekly Practice Test", action: "weeklytest", score: val, note });
         return;
       }
 
@@ -1591,11 +1921,411 @@
     }
 
     // =========================================================================
-    // 7. GEMINI AI STRATEGIST ("EИIGMA-0 QUANT AI")
+    // 7. RESEARCH-BACKED CALCULUS SCORE PREDICTION & GEMINI AI STRATEGIST
+    //    Model: Continuous-Time 2-State Kalman Filter + Exponentially Weighted
+    //    Bayesian Ridge + Gardner-McKenzie Damped Trend + Ebbinghaus-Adjusted
+    //    Asymptotic Saturation ODE: dS/dt = k_eff * (S_max - S(t)) * exp(-λt)
     // =========================================================================
+    function computeScorePrediction() {
+      const simDate = appState.simDate;
+      const pts = (appState.dailyScores || [])
+        .filter(d => d.score !== null && !isNaN(d.score))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const sortedMocks = [...(appState.mocks || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const scoredMocks = sortedMocks.filter(m => m.score !== null && !isNaN(m.score));
+      const upcomingMock = sortedMocks.find(m => m.date >= simDate) || sortedMocks[sortedMocks.length - 1] || null;
+      const defaultHorizonDate = upcomingMock ? upcomingMock.date : addDays(simDate, 7);
+
+      // 1) Syllabus-Anchored Asymptotic Saturation Ceiling (K_struct & Ebbinghaus decay)
+      const chapters = appState.chapters || [];
+      const totalW1 = Math.max(1, chapters.reduce((a, c) => a + c.w1, 0));
+      const knownChaps = chapters.filter(c => c.status === "known");
+      const knownW1 = knownChaps.reduce((a, c) => a + c.w1, 0);
+      const coverageRatio = Math.min(1, knownW1 / totalW1);
+
+      const verifiedKnown = knownChaps.filter(c => typeof c.acc === "number");
+      const verW1 = verifiedKnown.reduce((a, c) => a + c.w1, 0);
+      const weightedRawAcc = verW1 > 0
+        ? verifiedKnown.reduce((a, c) => a + c.w1 * (c.acc / 100), 0) / verW1
+        : 0.55;
+      // Empirical Bayes shrinkage toward prior accuracy 0.55 when few chapters are verified
+      const bayesianAcc = (3 * 0.55 + verifiedKnown.length * weightedRawAcc) / (3 + verifiedKnown.length);
+
+      let dueSrsCount = 0;
+      chapters.forEach(c => {
+        if (c.revDate && c.revDate <= simDate && c.status !== "unstudied") dueSrsCount++;
+      });
+      const forgettingFactor = Math.max(0.68, Math.exp(-0.022 * dueSrsCount));
+      const structuralCap = 300 * (0.24 + 0.76 * Math.pow(coverageRatio, 0.85)) * (0.48 + 0.52 * bayesianAcc) * forgettingFactor;
+
+      // Combine daily observations & full mock observations into unified continuous-time state measurements
+      const maxLoggedDaily = pts.length ? Math.max(...pts.map(p => p.score)) : 0;
+      const scaleFactor = maxLoggedDaily <= 100 ? 3.0 : 1.0;
+      const dailyMaxScale = maxLoggedDaily <= 100 ? 100 : 300;
+      // Daily topic/drill scores overstate 3h multi-subject mock scores unless calibrated by exam-transfer discount
+      const transferFactor = maxLoggedDaily <= 100 ? 0.90 : 0.96;
+
+      const obs = [];
+      pts.forEach(p => {
+        obs.push({
+          date: p.date,
+          y: Math.min(300, Math.max(0, p.score * scaleFactor * transferFactor)),
+          R: 196, // higher measurement noise variance (sigma = 14) for short daily drills
+          kind: "daily"
+        });
+      });
+      scoredMocks.forEach(m => {
+        obs.push({
+          date: m.date,
+          y: Math.min(300, Math.max(0, m.score)),
+          R: 81, // lower measurement noise variance (sigma = 9) for full 3-hour exams
+          kind: "mock"
+        });
+      });
+      obs.sort((a, b) => a.date.localeCompare(b.date));
+
+      if (obs.length === 0) {
+        return {
+          hasTrend: false,
+          count: 0,
+          obsCount: 0,
+          slope: 0,
+          examSlope: 0,
+          regime: "NO DATA",
+          modelName: "KALMAN + DAMPED ODE",
+          scaleFactor,
+          transferFactor,
+          dailyMaxScale,
+          kMax: Math.round(Math.max(85, Math.min(300, structuralCap))),
+          sigma: 0,
+          downsideBuffer: 0,
+          upcomingMock,
+          defaultHorizonDate,
+          nextExamExpected: null,
+          nextExamMin: null,
+          predictDailyAt: () => null,
+          predictExamAt: () => null,
+          predictMinExamAt: () => null
+        };
+      }
+
+      // Exponential damping rate lambda = ln(2)/10 (~10-day momentum half-life, Gardner-McKenzie)
+      const LAMBDA = 0.0693;
+      const integrateDamping = (dt) => {
+        if (dt <= 0) return 0;
+        return (1 - Math.exp(-LAMBDA * dt)) / LAMBDA;
+      };
+
+      // 2) Continuous-Time 2-State Kalman Filter: state x = [s, v]^T on /300 exam scale
+      let sState = obs[0].y;
+      let vState = 0;
+      let p00 = 225, p01 = 0, p10 = 0, p11 = 9;
+      let sqInnovSum = 0;
+
+      for (let i = 1; i < obs.length; i++) {
+        const dt = Math.max(1, diffDays(obs[i - 1].date, obs[i].date));
+        const phi = Math.exp(-LAMBDA * dt);
+        const iD = integrateDamping(dt);
+
+        // Predict step
+        const sPred = sState + vState * iD;
+        const vPred = phi * vState;
+
+        // Covariance predict P = F P F^T + Q(dt)
+        const f00 = 1, f01 = iD, f10 = 0, f11 = phi;
+        const np00 = f00 * (p00 * f00 + p01 * f10) + f01 * (p10 * f00 + p11 * f10) + 12 * dt;
+        const np01 = f00 * (p00 * f01 + p01 * f11) + f01 * (p10 * f01 + p11 * f11);
+        const np10 = f10 * (p00 * f00 + p01 * f10) + f11 * (p10 * f00 + p11 * f10);
+        const np11 = f10 * (p00 * f01 + p01 * f11) + f11 * (p10 * f01 + p11 * f11) + 0.45 * dt;
+
+        // Update step
+        const innov = obs[i].y - sPred;
+        const S = np00 + obs[i].R;
+        const k0 = np00 / S;
+        const k1 = np10 / S;
+
+        sState = Math.min(300, Math.max(0, sPred + k0 * innov));
+        vState = vPred + k1 * innov;
+
+        p00 = (1 - k0) * np00;
+        p01 = (1 - k0) * np01;
+        p10 = np10 - k1 * np00;
+        p11 = np11 - k1 * np01;
+
+        sqInnovSum += (innov * innov) / Math.max(1, S / obs[i].R);
+      }
+
+      // 3) Exponentially Weighted Bayesian Ridge Regression (shrinks noisy short-window spikes toward 0)
+      const lastDate = obs[obs.length - 1].date;
+      let vRidge = 0;
+      if (obs.length >= 2) {
+        const tauRecency = 12; // 12-day exponential recency kernel
+        const ws = obs.map(o => Math.exp(-diffDays(o.date, lastDate) / tauRecency) * (o.kind === "mock" ? 1.4 : 1.0));
+        const xs = obs.map(o => diffDays(obs[0].date, o.date));
+        const ys = obs.map(o => o.y);
+        const sumW = ws.reduce((a, b) => a + b, 0);
+        const meanXw = ws.reduce((a, w, idx) => a + w * xs[idx], 0) / sumW;
+        const meanYw = ws.reduce((a, w, idx) => a + w * ys[idx], 0) / sumW;
+        let sxxW = 0, sxyW = 0;
+        for (let i = 0; i < obs.length; i++) {
+          sxxW += ws[i] * (xs[i] - meanXw) ** 2;
+          sxyW += ws[i] * (xs[i] - meanXw) * (ys[i] - meanYw);
+        }
+        const RIDGE_GAMMA = 22.0; // shrinkage prior pulling extreme 2-day slopes back toward 0
+        vRidge = sxyW / (sxxW + RIDGE_GAMMA);
+      }
+
+      // Asymptotic saturation ceiling S_max: anchored by syllabus coverage & accuracy, never below current mastery + diminishing headroom
+      const sNow = Math.min(300, Math.max(0, sState));
+      const empiricalAsymptote = sNow + 36 * (1 - sNow / 300);
+      const sMax = Math.min(300, Math.max(structuralCap, empiricalAsymptote, 85));
+
+      // Blend Kalman latent velocity + Bayesian Ridge velocity, capped realistically by remaining saturation headroom
+      const rawV0 = obs.length === 1 ? 0.35 : (0.62 * vState + 0.38 * vRidge);
+      const maxRealisticGainPerDay = Math.max(0.25, Math.min(4.2, 0.11 * Math.max(0, sMax - sNow)));
+      const v0 = Math.max(-5.5, Math.min(maxRealisticGainPerDay, rawV0));
+
+      // 4) Residual Noise & Student-t Small-Sample Predictive Downside Variance
+      const rmseExam = obs.length > 2
+        ? Math.sqrt(Math.max(100, sqInnovSum / (obs.length - 1)))
+        : obs.length === 2
+          ? Math.max(12, Math.abs(obs[1].y - obs[0].y) * 0.45)
+          : 16;
+      const sigmaProcPerSqrtDay = 3.2;
+      const tQuantileP10 = 1.28 + 1.15 / Math.max(1, obs.length - 1);
+      const transferDrag = scoredMocks.length > 0 ? 5 : 11;
+
+      const kEff = v0 > 0 ? v0 / Math.max(12, sMax - sNow) : 0;
+
+      const predictExamAt = (isoDate) => {
+        const dt = diffDays(lastDate, isoDate);
+        if (dt <= 0) {
+          // Historical interpolation along local tangent damped cleanly
+          return Math.round(Math.min(sMax, Math.max(0, sNow + v0 * dt * 0.5)));
+        }
+        const effExposure = integrateDamping(dt);
+        let predVal;
+        if (v0 >= 0) {
+          // Exact analytical solution to: dS/dt = k_eff * (S_max - S) * exp(-λt)
+          predVal = sMax - (sMax - sNow) * Math.exp(-kEff * effExposure);
+        } else {
+          predVal = sNow + v0 * effExposure;
+        }
+        return Math.round(Math.min(300, Math.max(0, predVal)));
+      };
+
+      const getHorizonBuffer = (dt) => {
+        const horizonPos = Math.max(0, dt);
+        const procVar = (sigmaProcPerSqrtDay ** 2) * ((1 - Math.exp(-2 * LAMBDA * horizonPos)) / (2 * LAMBDA));
+        const totalSigma = Math.sqrt(rmseExam * rmseExam + procVar);
+        return Math.round(tQuantileP10 * totalSigma + transferDrag);
+      };
+
+      const predictMinExamAt = (isoDate) => {
+        const dt = diffDays(lastDate, isoDate);
+        const expVal = predictExamAt(isoDate);
+        return Math.max(0, expVal - getHorizonBuffer(dt));
+      };
+
+      const predictDailyAt = (isoDate) => {
+        const examPred = predictExamAt(isoDate);
+        const conv = examPred / (scaleFactor * transferFactor);
+        return +Math.min(dailyMaxScale, Math.max(0, conv)).toFixed(1);
+      };
+
+      const dailySlopeEquiv = +(v0 / (scaleFactor * transferFactor)).toFixed(2);
+      let regime = "PLATEAUED";
+      if (obs.length === 1) regime = "CALIBRATING (1 TEST)";
+      else if (v0 >= 2.2) regime = "ACCELERATING";
+      else if (v0 >= 0.45) regime = "STEADY BUILD";
+      else if (v0 <= -0.45) regime = "DECLINING";
+
+      const nextExamExpected = predictExamAt(defaultHorizonDate);
+      const nextExamMin = predictMinExamAt(defaultHorizonDate);
+      const downsideBuffer = getHorizonBuffer(diffDays(lastDate, defaultHorizonDate));
+
+      const anchorDaily = pts.length ? pts[pts.length - 1] : null;
+      const lastDailyOrExamScore = anchorDaily ? anchorDaily.score : +(sNow / (scaleFactor * transferFactor)).toFixed(1);
+
+      return {
+        hasTrend: obs.length >= 2,
+        count: pts.length,
+        obsCount: obs.length,
+        slope: dailySlopeEquiv,
+        examSlope: +v0.toFixed(2),
+        regime,
+        modelName: "KALMAN + DAMPED ODE",
+        scaleFactor,
+        transferFactor,
+        dailyMaxScale,
+        kMax: Math.round(sMax),
+        sNow: Math.round(sNow),
+        sigma: +rmseExam.toFixed(1),
+        downsideBuffer,
+        upcomingMock,
+        defaultHorizonDate,
+        nextExamExpected,
+        nextExamMin,
+        lastDate,
+        lastObsVal: Math.round(sNow),
+        lastScore: lastDailyOrExamScore,
+        predictDailyAt,
+        predictExamAt,
+        predictMinExamAt
+      };
+    }
+
+    function computeDynamicRoadmap() {
+      const simDate = appState.simDate;
+      const studyPath = appState.studyPath || "high_weightage";
+      const testsPerWeek = Math.max(0, Math.min(7, Number(appState.testsPerWeek) || 0));
+      const cfg = appState.gcalConfig || DEFAULT_GCAL_CONFIG;
+      const pred = computeScorePrediction();
+
+      const totalDayMins = Math.max(120, timeStrToMins(cfg.dayEnd || "23:00") - timeStrToMins(cfg.dayStart || "07:00"));
+      // Estimate average daily PW lecture block across upcoming 7 days
+      let pwWeekMins = 0;
+      for (let d = 0; d < 7; d++) {
+        const iso = addDays(simDate, d);
+        (PW_SCHEDULE[iso] || []).forEach(lec => {
+          const slot = (cfg.pwTimes && cfg.pwTimes[lec.subj]) || DEFAULT_GCAL_CONFIG.pwTimes[lec.subj];
+          pwWeekMins += Math.max(0, timeStrToMins(slot.end) - timeStrToMins(slot.start));
+        });
+      }
+      const avgPwPerDay = Math.round(pwWeekMins / 7);
+      const testMinsPerDay = Math.round((testsPerWeek * 60) / 7);
+      // Reserve realistic breaks/sleep/meals (~360m out of 16h wake window -> use cap at 420m study capacity)
+      const selfStudyCap = Math.max(120, Math.min(420, totalDayMins - avgPwPerDay - 180));
+      const rescueCount = appState.chapters.filter(c => c.status === "known" && (c.acc === null || c.acc < 60)).length;
+      const revRatio = rescueCount > 3 ? 0.30 : 0.18;
+      const learnMinsPerDay = Math.max(75, Math.round((selfStudyCap - testMinsPerDay) * (1 - revRatio)));
+
+      // Ordered pool of remaining chapters based on user studyPath
+      const unstudiedPool = appState.chapters
+        .filter(c => c.status === "unstudied")
+        .map(c => ({
+          ...c,
+          e0: computeE0(c),
+          fTier: getChapterFoundationTier(c),
+          learnScore: computeLearnScore(c, studyPath),
+          estMins: Math.max(45, Math.min(120, Math.round((c.size * 0.6 * 60) / 5) * 5))
+        }))
+        .sort((a, b) => b.learnScore - a.learnScore || b.w1 - a.w1);
+
+      const rescuePool = appState.chapters
+        .filter(c => c.status === "known" && (c.acc === null || c.acc < 60))
+        .map(c => ({ ...c, e0: computeE0(c) }))
+        .sort((a, b) => b.w1 - a.w1 || b.e0 - a.e0);
+
+      const totalW1 = appState.chapters.reduce((s, c) => s + c.w1, 0);
+      let cumulativeW1 = appState.chapters.filter(c => c.status === "known").reduce((s, c) => s + c.w1, 0);
+
+      // Build phase anchors from user mocks >= simDate, OR synthesize 3 sprint phases if no upcoming mocks exist
+      const upcomingMocks = [...(appState.mocks || [])]
+        .filter(m => m.date >= simDate)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      let anchors = [];
+      if (upcomingMocks.length > 0) {
+        anchors = upcomingMocks.map((m, idx) => ({
+          title: `PHASE ${idx + 1} · TO ${m.name.toUpperCase()}`,
+          endDate: m.date,
+          targetScore: m.goal,
+          mockName: m.name
+        }));
+      } else {
+        const curBase = pred.nextExamExpected !== null ? pred.nextExamExpected : 90;
+        anchors = [
+          {
+            title: studyPath === "basics_first" ? "PHASE 1 · FOUNDATION CORE" : "PHASE 1 · HIGH-W1 SURGE",
+            endDate: addDays(simDate, 14),
+            targetScore: Math.min(300, Math.max(120, curBase + 35)),
+            mockName: "SPRINT CHECK 1"
+          },
+          {
+            title: "PHASE 2 · COVERAGE + DRILLS",
+            endDate: addDays(simDate, 28),
+            targetScore: Math.min(300, Math.max(175, curBase + 70)),
+            mockName: "SPRINT CHECK 2"
+          },
+          {
+            title: "PHASE 3 · PEAK MOCK MASTERY",
+            endDate: addDays(simDate, 45),
+            targetScore: Math.min(300, Math.max(220, curBase + 100)),
+            mockName: "PEAK TARGET"
+          }
+        ];
+      }
+
+      let cursorDate = simDate;
+      let chapCursor = 0;
+      const tones = ["cyan", "green", "amber", "fuchsia"];
+
+      const phases = anchors.map((anc, idx) => {
+        const phaseStart = cursorDate;
+        const phaseEnd = anc.endDate;
+        const days = Math.max(1, diffDays(phaseStart, phaseEnd) + (idx === 0 ? 1 : 0));
+        const budgetMins = days * learnMinsPerDay;
+
+        let usedMins = 0;
+        const phaseChapters = [];
+        while (chapCursor < unstudiedPool.length) {
+          const ch = unstudiedPool[chapCursor];
+          if (usedMins + ch.estMins <= budgetMins || (phaseChapters.length === 0 && days >= 2)) {
+            phaseChapters.push(ch);
+            usedMins += ch.estMins;
+            cumulativeW1 += ch.w1;
+            chapCursor++;
+          } else {
+            break;
+          }
+        }
+
+        const weeklyTests = Math.round((days / 7) * testsPerWeek);
+        const startPct = ((cumulativeW1 - phaseChapters.reduce((s, c) => s + c.w1, 0)) / totalW1) * 100;
+        const endPct = (cumulativeW1 / totalW1) * 100;
+        const pacePerDay = +(phaseChapters.length / days).toFixed(2);
+        const predMin = pred.count >= 1 ? pred.predictMinExamAt(phaseEnd) : null;
+        const predExp = pred.count >= 1 ? pred.predictExamAt(phaseEnd) : null;
+
+        cursorDate = addDays(phaseEnd, 1);
+
+        return {
+          idx: idx + 1,
+          title: anc.title,
+          tone: tones[idx % tones.length],
+          startDate: phaseStart,
+          endDate: phaseEnd,
+          days,
+          targetScore: anc.targetScore,
+          mockName: anc.mockName,
+          weeklyTests,
+          pacePerDay,
+          startW1Pct: +startPct.toFixed(1),
+          endW1Pct: +endPct.toFixed(1),
+          rescueList: idx === 0 ? rescuePool.slice(0, 3) : [],
+          chapters: phaseChapters,
+          predMin,
+          predExp
+        };
+      });
+
+      return {
+        studyPath,
+        testsPerWeek,
+        learnMinsPerDay,
+        unstudiedRemaining: unstudiedPool.length - chapCursor,
+        totalUnstudied: unstudiedPool.length,
+        phases
+      };
+    }
+
     function buildCompactQuantSnapshot(latestLog = null) {
       const simDate = appState.simDate;
       const bm = computeBareMinimumEngine(simDate);
+      const pred = computeScorePrediction();
+      const roadmap = computeDynamicRoadmap();
       const pwToday = (PW_SCHEDULE[simDate] || []).map(l => `${l.subj}: ${l.title}`);
       const subjCov = ["Physics", "Chemistry", "Mathematics"].map(s => {
         const all = appState.chapters.filter(c => c.subj === s);
@@ -1606,12 +2336,32 @@
 
       return {
         date: simDate,
+        learnMode: appState.learnMode || "offense",
+        studyPath: appState.studyPath || "high_weightage",
+        testsPerWeek: appState.testsPerWeek ?? 2,
         examProximity: {
           nextMock: bm.upcomingMock ? bm.upcomingMock.name : "None",
           daysToMock: bm.daysToMock,
           mockGoal: bm.upcomingMock ? bm.upcomingMock.goal : 0,
           tier: bm.tier
         },
+        scorePrediction: {
+          model: pred.modelName || "KALMAN + DAMPED ODE",
+          saturationCeilingKMax: pred.kMax || 300,
+          dampedDailySlopePtsPerDay: pred.slope,
+          dampedExamRatePtsPerDay: pred.examSlope,
+          trendRegime: pred.regime,
+          nextExamMinPredictionP10: pred.nextExamMin,
+          nextExamExpectedODE: pred.nextExamExpected
+        },
+        activeRoadmapPhase: roadmap.phases[0]
+          ? {
+              title: roadmap.phases[0].title,
+              paceChPerDay: roadmap.phases[0].pacePerDay,
+              nextChapters: roadmap.phases[0].chapters.slice(0, 5).map(c => c.name),
+              targetScore: roadmap.phases[0].targetScore
+            }
+          : null,
         pwLiveToday: pwToday,
         bareMinimumFloor: {
           status: `${bm.doneCount}/${bm.totalCount} (${bm.statusLabel})`,
@@ -1620,8 +2370,8 @@
         },
         latestResult: latestLog,
         todayExecutionLog: (appState.execLogByDate[simDate] || []).slice(0, 6),
-        top5RescueOrUnver: bm.rescueAndUnver.slice(0, 5).map(c => `${c.name} (${c.subj}, E0:${c.e0}, Acc:${c.acc ?? "UNVER"}%)`),
-        top5UnstudiedByE0: bm.unstudied.slice(0, 5).map(c => `${c.name} (${c.subj}, E0:${c.e0}, w1:${c.w1}, sz:${c.size})`),
+        top5RescueOrUnver: bm.rescueAndUnver.slice(0, 5).map(c => `${c.name} (${c.subj}, w1:${c.w1}, E0:${c.e0}, Acc:${c.acc ?? "UNVER"}%)`),
+        top5LearnQueue: bm.unstudied.slice(0, 5).map(c => `${c.name} (${c.subj}, T${c.fTier}, w1:${c.w1}, E0:${c.e0})`),
         dueSrsCount: bm.dueSrs.length,
         subjectW1Coverage: subjCov
       };
@@ -1630,12 +2380,17 @@
     async function callGeminiWithBackoff(systemPrompt, userPrompt) {
       const apiKey = (appState.customApiKey || "").trim();
       const model = appState.apiModel || "gemini-3-flash-preview";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const useProxy = !apiKey;
+      const url = useProxy
+        ? "/api/gemini"
+        : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
       const payload = {
         contents: [{ parts: [{ text: userPrompt }] }],
         systemInstruction: { parts: [{ text: systemPrompt }] }
       };
+
+      const requestBody = useProxy ? { model, payload } : payload;
 
       const delays = [1000, 2000, 4000];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
@@ -1643,7 +2398,7 @@
           const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(requestBody)
           });
           if (!res.ok) {
             if (res.status === 429 || res.status >= 500) {
@@ -1695,12 +2450,12 @@ Output ONLY crisp terminal-style text using these EXACT 4 headers:
 > IMMEDIATE NEXT ACTION
 > BARE MINIMUM ADJUSTMENT
 > QUANT RATIONALE
-Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weightage, accuracy %, and T-minus days to mock. No fluff, no markdown tables.`;
+Keep total output under 180 words. Cite exact chapter names, studyPath, testsPerWeek, E0 scores, w1 weightage, accuracy %, and T-minus days to mock. No fluff, no markdown tables.`;
 
       const macroPrompts = {
-        bare_min: "Generate today's Bare Minimum survival plan based on exam proximity and PW live lectures.",
+        bare_min: "Generate today's Bare Minimum survival plan respecting studyPath, testsPerWeek, and PW live lectures.",
         emergency_2h: "EMERGENCY: User only has 2 HOURS left today. Give the absolute highest-ROI bare minimum survival plan.",
-        exam_prox: "Give a tactical exam-proximity taper & scoring strategy for the upcoming mock.",
+        exam_prox: "Give a tactical exam-proximity taper & scoring prediction strategy for the upcoming mock.",
         leak_autopsy: "Perform a ruthless autopsy of the 0% / <60% rescue leaks and tell the user exactly how to stop score bleeding.",
         next_move: latestLog
           ? `User just logged: ${JSON.stringify(latestLog)}. Evaluate this result and dictate the exact next move.`
@@ -1740,7 +2495,7 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
     }
 
     // =========================================================================
-    // 8. COMMAND LINE & NAVIGATION
+    // 8. COMMAND LINE, CUSTOM MOCKS & STRATEGY MUTATIONS
     // =========================================================================
     function switchView(viewName) {
       appState.activeView = viewName;
@@ -1768,11 +2523,33 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       if (upper === "FLOOR" || upper === "F2") return switchView("floor");
       if (upper === "SCHED" || upper === "F3") return switchView("sched");
       if (upper === "MATRIX" || upper === "F4") return switchView("matrix");
-      if (upper === "MOCKS" || upper === "F5") return switchView("mocks");
+      if (upper === "MOCKS" || upper === "F5" || upper === "PRED") return switchView("mocks");
       if (upper === "F6" || upper === "AI") return switchView("ai");
+      if (upper === "SETUP") return reopenBaselineSetup();
       if (upper.startsWith("AI ")) {
         switchView("ai");
         return runAiMacro("custom", null, raw.slice(3).trim());
+      }
+      if (upper === "SYNC" || upper === "LOGIN") return handleSuperSyncAuthClick();
+      if (upper.startsWith("PATH ")) {
+        const arg = raw.slice(5).trim().toLowerCase();
+        if (arg.includes("basic")) return setStudyPath("basics_first");
+        if (arg.includes("high") || arg.includes("w1")) return setStudyPath("high_weightage");
+        return showToast("USE: PATH BASICS | HIGHW1", "red");
+      }
+      if (upper.startsWith("TESTS ")) {
+        return setTestsPerWeek(raw.slice(6).trim());
+      }
+      if (upper.startsWith("LEARN ")) {
+        const mode = raw.slice(6).trim().toLowerCase();
+        if (["offense", "balanced", "taper"].includes(mode)) return setLearnMode(mode);
+        return showToast("USE: LEARN OFFENSE | BALANCED | TAPER", "red");
+      }
+      if (upper.startsWith("SCORE ")) {
+        const val = parseFloat(raw.slice(6).trim());
+        if (isNaN(val) || val < 0 || val > 300) return showToast("USE: SCORE 0-300", "red");
+        upsertDailyScore(appState.simDate, val);
+        return;
       }
       if (upper.startsWith("DATE ")) {
         const d = raw.slice(5).trim();
@@ -1782,22 +2559,270 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       if (upper === "TODAY") return setSimulatedDate(getClampedTodayISO());
       if (upper === "GCAL" || upper === "F8") return downloadGcalIcs();
       if (upper === "APIKEY" || upper === "F9") return openApiModal();
-      if (upper === "RESET" || upper === "F10") return openModal("reset-modal");
+      if (upper === "RESET" || upper === "F10") return openResetModal();
       if (upper === "HELP" || upper === "?") return openModal("help-modal");
 
       showToast(`UNKNOWN COMMAND: ${upper} (TYPE HELP)`, "red");
     }
 
+    function isPrefsLocked(simDate = appState.simDate) {
+      const until = typeof appState.prefsLockedUntil === "string" ? appState.prefsLockedUntil : "";
+      const locked = /^\d{4}-\d{2}-\d{2}$/.test(until) && simDate < until;
+      if (!locked) {
+        return { locked: false, until: "", examName: "", daysLeft: 0 };
+      }
+      const matchMock = (appState.mocks || []).find(m => m.date === until);
+      return {
+        locked: true,
+        until,
+        examName: matchMock ? matchMock.name.toUpperCase() : "NEXT CHECKPOINT",
+        daysLeft: Math.max(1, diffDays(simDate, until))
+      };
+    }
+
+    function computeNextLockTargetDate(simDate = appState.simDate) {
+      const futureMocks = [...(appState.mocks || [])]
+        .filter(m => m.date > simDate)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (futureMocks.length > 0) {
+        return { date: futureMocks[0].date, label: futureMocks[0].name.toUpperCase() };
+      }
+      return { date: addDays(simDate, 14), label: "14-DAY CHECKPOINT" };
+    }
+
+    function lockPreferencesUntilNextExam() {
+      const curLock = isPrefsLocked();
+      if (curLock.locked) {
+        return showToast(`ALREADY LOCKED UNTIL ${fmtDate(curLock.until)} (${curLock.examName})`, "amber");
+      }
+      const target = computeNextLockTargetDate();
+      appState.prefsLockedUntil = target.date;
+      appState.baselineConfigured = true;
+      saveState(true);
+      renderAll();
+      showToast(`PREFERENCES LOCKED UNTIL ${fmtDate(target.date)} (${target.label})`, "green");
+    }
+
+    function setLearnMode(mode) {
+      const lock = isPrefsLocked();
+      if (lock.locked) {
+        renderAll();
+        return showToast(`LOCKED UNTIL ${fmtDate(lock.until)} (${lock.examName}) — CANNOT EDIT PREFS`, "red");
+      }
+      appState.learnMode = mode;
+      saveState(true);
+      renderAll();
+      showToast(`STUDY MODE: ${mode.toUpperCase()}`, "cyan");
+    }
+
+    function setStudyPath(path) {
+      if (path !== "basics_first" && path !== "high_weightage") return;
+      const lock = isPrefsLocked();
+      if (lock.locked) {
+        renderAll();
+        return showToast(`LOCKED UNTIL ${fmtDate(lock.until)} (${lock.examName}) — CANNOT EDIT PATH`, "red");
+      }
+      appState.studyPath = path;
+      saveState(true);
+      renderAll();
+      showToast(`PROGRESSION PATH: ${path === "basics_first" ? "BASICS FIRST" : "HIGH WEIGHTAGE FIRST"}`, "cyan");
+    }
+
+    function setTestsPerWeek(val) {
+      const lock = isPrefsLocked();
+      if (lock.locked) {
+        renderAll();
+        return showToast(`LOCKED UNTIL ${fmtDate(lock.until)} (${lock.examName}) — CANNOT EDIT TEST CADENCE`, "red");
+      }
+      const n = Math.max(0, Math.min(7, Math.round(Number(val))));
+      if (isNaN(n)) return;
+      appState.testsPerWeek = n;
+      saveState(true);
+      renderAll();
+      showToast(`WEEKLY TEST CADENCE: ${n} TEST(S)/WEEK`, "green");
+    }
+
+    function confirmBaselineSetup() {
+      const target = computeNextLockTargetDate();
+      appState.baselineConfigured = true;
+      if (!isPrefsLocked().locked) {
+        appState.prefsLockedUntil = target.date;
+      }
+      setupBannerForceOpen = false;
+      setupBannerDismissed = true;
+      saveState(true);
+      renderAll();
+      showToast(`PREFERENCES LOCKED UNTIL ${fmtDate(appState.prefsLockedUntil)} & ROADMAP BUILT`, "green");
+    }
+
+    function dismissBaselineSetup() {
+      setupBannerDismissed = true;
+      setupBannerForceOpen = false;
+      renderBaselineBanner();
+    }
+
+    function reopenBaselineSetup() {
+      setupBannerForceOpen = true;
+      setupBannerDismissed = false;
+      renderBaselineBanner();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleAddMockSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("new-mock-name").value.trim();
+      const date = document.getElementById("new-mock-date").value;
+      const goal = parseInt(document.getElementById("new-mock-goal").value, 10);
+      if (!name || !date || isNaN(goal)) return showToast("FILL MOCK NAME, DATE & GOAL", "red");
+      if (appState.mocks.length >= 30) return showToast("MAX 30 CUSTOM MOCKS REACHED", "red");
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 14) || "mock";
+      const id = `${slug}_${Date.now().toString(36).slice(-5)}`;
+      appState.mocks.push({
+        id,
+        name: name.slice(0, 40),
+        date,
+        goal: Math.max(0, Math.min(300, goal)),
+        score: null,
+        leakTag: ""
+      });
+      appState.mocks.sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById("new-mock-name").value = "";
+      saveState(true);
+      renderAll();
+      showToast(`ADDED MOCK "${name.toUpperCase()}" ON ${fmtDate(date)} · ROADMAP UPDATED`, "cyan");
+    }
+
+    function updateMockField(id, field, raw) {
+      const m = appState.mocks.find(x => x.id === id);
+      if (!m) return;
+      if (field === "name") {
+        const clean = String(raw || "").trim().slice(0, 40);
+        if (!clean) return;
+        m.name = clean;
+      } else if (field === "date") {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return;
+        m.date = raw;
+        appState.mocks.sort((a, b) => a.date.localeCompare(b.date));
+      } else if (field === "goal") {
+        const g = parseInt(raw, 10);
+        if (isNaN(g)) return;
+        m.goal = Math.max(0, Math.min(300, g));
+      }
+      saveState(true);
+      renderAll();
+    }
+
+    function deleteCustomMock(id) {
+      appState.mocks = appState.mocks.filter(m => m.id !== id);
+      saveState(true);
+      renderAll();
+      showToast("MOCK REMOVED · ROADMAP RECALCULATED", "amber");
+    }
+
+    function loadTemplateMocks() {
+      const existingKeys = new Set(appState.mocks.map(m => `${m.name}_${m.date}`));
+      let added = 0;
+      TEMPLATE_MOCKS.forEach(tm => {
+        if (!existingKeys.has(`${tm.name}_${tm.date}`) && appState.mocks.length < 30) {
+          appState.mocks.push({ ...tm });
+          added++;
+        }
+      });
+      appState.mocks.sort((a, b) => a.date.localeCompare(b.date));
+      saveState(true);
+      renderAll();
+      showToast(added ? `LOADED ${added} JEE TEMPLATE MOCKS` : "TEMPLATE MOCKS ALREADY PRESENT", "cyan");
+    }
+
+    function toggleQ4Sort() {
+      const modes = ["auto", "basics", "w1", "e0"];
+      q4SortMode = modes[(modes.indexOf(q4SortMode) + 1) % modes.length];
+      renderTermAndFloorViews();
+    }
+
+    function openResetModal() {
+      const legacyBtn = document.getElementById("btn-restore-legacy");
+      if (legacyBtn) {
+        let hasLegacy = false;
+        try {
+          const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (raw) hasLegacy = true;
+        } catch (_) {}
+        legacyBtn.classList.toggle("hidden", !hasLegacy);
+      }
+      openModal("reset-modal");
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `enigma0-backup-${appState.simDate}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("BACKUP JSON EXPORTED", "green");
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!Array.isArray(parsed.chapters) || parsed.chapters.length !== 84) {
+            return showToast("INVALID BACKUP FILE", "red");
+          }
+          appState = normalizeLoadedState(parsed);
+          saveState(true);
+          closeModal("reset-modal");
+          renderAll();
+          showToast("BACKUP RESTORED & SYNCED", "green");
+        } catch (_) {
+          showToast("FAILED TO PARSE JSON BACKUP", "red");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function importLegacyLocalData() {
+      try {
+        const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) return showToast("NO LEGACY DATA FOUND", "amber");
+        const parsed = JSON.parse(raw);
+        appState = normalizeLoadedState(parsed);
+        saveState(true);
+        closeModal("reset-modal");
+        renderAll();
+        showToast("LEGACY LOCAL DATA RESTORED & SYNCED", "green");
+      } catch (_) {
+        showToast("FAILED TO RESTORE LEGACY DATA", "red");
+      }
+    }
+
     function setSimulatedDate(val) {
       if (!val) return;
+      const prevLock = appState.prefsLockedUntil || "";
       appState.simDate = val;
+      let unlockedNow = false;
+      if (prevLock && val >= prevLock) {
+        appState.prefsLockedUntil = "";
+        unlockedNow = true;
+      }
       saveState();
       renderAll();
+      if (unlockedNow) {
+        showToast("EXAM CHECKPOINT REACHED — PREFERENCES UNLOCKED FOR NEXT CYCLE", "cyan");
+      }
     }
 
     function shiftSimulatedDate(delta) {
       const next = addDays(appState.simDate, delta);
-      if (next >= "2026-11-22" && next <= "2027-01-15") setSimulatedDate(next);
+      if (next >= "2026-01-01" && next <= "2027-12-31") setSimulatedDate(next);
     }
 
     function openModal(id) {
@@ -1834,17 +2859,19 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
 
     function confirmResetData() {
       appState = buildFreshState();
-      saveState();
+      setupBannerDismissed = false;
+      setupBannerForceOpen = false;
+      saveState(true);
       closeModal("reset-modal");
       renderAll();
-      showToast("FACTORY TELEMETRY RESTORED (28 NOV 2026)", "cyan");
+      showToast("CLEAN NO-BASELINE STATE RESTORED", "cyan");
     }
 
     function logActualStudyMinutes(val) {
       const m = parseInt(val, 10);
       if (isNaN(m) || m < 0) return;
       appState.actualMinsByDate[appState.simDate] = m;
-      saveState();
+      saveState(true);
       renderAll();
       showToast(`LOGGED ${m}M (${(m/60).toFixed(1)}H) STUDY TIME`, "green");
     }
@@ -1878,7 +2905,7 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       } else if (st === "unstudied") {
         ch.studied = null; ch.revDate = null; ch.stars = 0; ch.acc = null;
       }
-      saveState(); renderAll();
+      saveState(true); renderAll();
     }
 
     function updateChapterAccuracy(id, raw) {
@@ -1890,7 +2917,7 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
         if (isNaN(n) || n < 0 || n > 100) return;
         ch.acc = +n.toFixed(2);
       }
-      saveState(); renderAll();
+      saveState(true); renderAll();
     }
 
     function setChapterStars(id, s) {
@@ -1902,45 +2929,119 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
         ch.studied = appState.simDate;
         ch.revDate = addDays(appState.simDate, getNextSrsInterval(ch.stars));
       }
-      saveState(); renderAll();
+      saveState(true); renderAll();
+    }
+
+    function upsertDailyScore(d, v) {
+      const entry = appState.dailyScores.find(x => x.date === d);
+      const dayIdx = Math.max(1, diffDays("2026-11-20", d) + 1);
+      const dynGoal = Math.min(300, dayIdx * 4);
+      if (entry) entry.score = v;
+      else {
+        appState.dailyScores.push({ date: d, score: v, goal: dynGoal });
+        appState.dailyScores.sort((a, b) => a.date.localeCompare(b.date));
+      }
+      saveState(true); renderAll();
+      showToast(`DAILY SCORE ${v} LOGGED FOR ${fmtDate(d)}`, "green");
     }
 
     function saveDailyScore() {
       const d = document.getElementById("log-daily-date").value;
       const v = parseFloat(document.getElementById("log-daily-val").value);
-      if (!d || isNaN(v) || v < 0) return showToast("INVALID SCORE", "red");
-      const entry = appState.dailyScores.find(x => x.date === d);
-      if (entry) entry.score = v;
-      else {
-        appState.dailyScores.push({ date: d, score: v, goal: 48 });
-        appState.dailyScores.sort((a, b) => a.date.localeCompare(b.date));
-      }
+      if (!d || isNaN(v) || v < 0 || v > 300) return showToast("INVALID SCORE (0-300)", "red");
       document.getElementById("log-daily-val").value = "";
-      saveState(); renderMocksView();
-      showToast(`DAILY SCORE ${v} LOGGED FOR ${fmtDate(d)}`, "green");
+      upsertDailyScore(d, v);
     }
 
     function updateMockScore(id, raw) {
       const m = appState.mocks.find(x => x.id === id);
       if (!m) return;
       m.score = raw === "" ? null : parseFloat(raw);
-      saveState(); renderAll();
+      saveState(true); renderAll();
     }
 
     function updateMockLeakTag(id, tag) {
       const m = appState.mocks.find(x => x.id === id);
       if (!m) return;
       m.leakTag = tag;
-      saveState();
+      saveState(true);
     }
 
     // =========================================================================
     // 9. RENDERING PIPELINE
     // =========================================================================
+    function renderBaselineBanner() {
+      const banner = document.getElementById("baseline-setup-banner");
+      if (!banner) return;
+      const shouldShow = setupBannerForceOpen || (!appState.baselineConfigured && !setupBannerDismissed);
+      banner.classList.toggle("hidden", !shouldShow);
+
+      const lock = isPrefsLocked();
+      const isBasics = (appState.studyPath || "high_weightage") === "basics_first";
+      const btnB = document.getElementById("setup-path-basics");
+      const btnH = document.getElementById("setup-path-highw1");
+      if (btnB && btnH) {
+        btnB.disabled = lock.locked;
+        btnH.disabled = lock.locked;
+        const lockDis = lock.locked ? " opacity-60 cursor-not-allowed" : "";
+        btnB.className = (isBasics
+          ? "px-2 py-2 border-2 border-[#00E5FF] bg-[#00222A] text-left"
+          : "px-2 py-2 border border-[#333333] bg-black text-left hover:border-[#00E5FF]") + lockDis;
+        btnH.className = (!isBasics
+          ? "px-2 py-2 border-2 border-[#FF9900] bg-[#221400] text-left"
+          : "px-2 py-2 border border-[#333333] bg-black text-left hover:border-[#FF9900]") + lockDis;
+      }
+      const sFreq = document.getElementById("setup-tests-pw");
+      const sDec = document.getElementById("setup-tests-dec");
+      const sInc = document.getElementById("setup-tests-inc");
+      if (sFreq) {
+        sFreq.value = appState.testsPerWeek ?? 2;
+        sFreq.disabled = lock.locked;
+      }
+      if (sDec) sDec.disabled = lock.locked;
+      if (sInc) sInc.disabled = lock.locked;
+
+      const sLockBtn = document.getElementById("setup-lock-btn");
+      if (sLockBtn) {
+        if (lock.locked) {
+          sLockBtn.textContent = `LOCKED TILL ${fmtDate(lock.until)} (${lock.daysLeft}D)`;
+          sLockBtn.className = "ml-auto px-3 py-1 bg-[#1A0505] border border-[#FF3333] text-[#FF3333] text-[10px] font-bold";
+        } else {
+          sLockBtn.textContent = "LOCK UNTIL NEXT EXAM <GO>";
+          sLockBtn.className = "ml-auto bb-bar-green px-3 py-1 text-[10px]";
+        }
+      }
+      const sumLine = document.getElementById("setup-summary-line");
+      if (sumLine) {
+        const lockTxt = lock.locked ? ` · LOCKED TILL ${fmtDate(lock.until)}` : "";
+        sumLine.textContent = `PATH: ${isBasics ? "BASICS FIRST" : "HIGH WEIGHTAGE"} · ${appState.testsPerWeek ?? 2} TEST(S)/WK · ${(appState.mocks || []).length} MOCK(S)${lockTxt}`;
+      }
+    }
+
     function renderTicker() {
       const simDate = appState.simDate;
+      const lock = isPrefsLocked(simDate);
       document.getElementById("sim-date-input").value = simDate;
       document.getElementById("auto-think-toggle").checked = !!appState.autoThink;
+      const lmSel = document.getElementById("learn-mode-select");
+      if (lmSel) {
+        lmSel.value = appState.learnMode || "offense";
+        lmSel.disabled = lock.locked;
+        lmSel.classList.toggle("opacity-60", lock.locked);
+        lmSel.classList.toggle("cursor-not-allowed", lock.locked);
+      }
+      const spSel = document.getElementById("study-path-select");
+      if (spSel) {
+        spSel.value = appState.studyPath || "high_weightage";
+        spSel.disabled = lock.locked;
+        spSel.classList.toggle("opacity-60", lock.locked);
+        spSel.classList.toggle("cursor-not-allowed", lock.locked);
+      }
+      const q1LockBadge = document.getElementById("q1-pref-lock-badge");
+      if (q1LockBadge) {
+        q1LockBadge.classList.toggle("hidden", !lock.locked);
+        if (lock.locked) q1LockBadge.textContent = `LCK TILL ${fmtDate(lock.until)}`;
+      }
 
       const totalW1 = appState.chapters.reduce((a, c) => a + c.w1, 0);
       const known = appState.chapters.filter(c => c.status === "known");
@@ -1960,7 +3061,20 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       document.getElementById("tick-srs").textContent = bm.dueSrs.length;
       document.getElementById("tick-mock").textContent = bm.upcomingMock
         ? `${bm.upcomingMock.name.toUpperCase()} (T-${bm.daysToMock}D · GOAL ${bm.upcomingMock.goal})`
-        : "NONE";
+        : `${appState.testsPerWeek ?? 2}/WK TESTS (NO MOCKS)`;
+
+      const pred = computeScorePrediction();
+      const minPredEl = document.getElementById("tick-min-pred");
+      if (minPredEl) {
+        if (pred.nextExamMin !== null) {
+          const ok = bm.upcomingMock && pred.nextExamMin >= bm.upcomingMock.goal;
+          minPredEl.textContent = `${pred.nextExamMin}/300 (${pred.slope >= 0 ? "+" : ""}${pred.slope}/D)`;
+          minPredEl.className = ok ? "bb-green" : "bb-amber";
+        } else {
+          minPredEl.textContent = "LOG DAILY SCORES";
+          minPredEl.className = "bb-muted";
+        }
+      }
 
       const badge = document.getElementById("tick-floor-badge");
       badge.textContent = `FLOOR: ${bm.doneCount}/${bm.totalCount} [${bm.statusLabel}]`;
@@ -1986,6 +3100,16 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
           actionHtml = item.done
             ? `<span class="bb-green font-bold text-[10px]">[SECURED]</span>`
             : `<button onclick="logTaskResult('sweep', 0, '', '', '${item.key}', true)" class="bb-bar-green px-2 py-1 text-[10px]">DONE &lt;GO&gt;</button>`;
+        } else if (item.kind === "weeklytest") {
+          actionHtml = item.done
+            ? `<span class="bb-green font-bold text-[10px]">[LOGGED]</span>`
+            : `
+              <div class="flex items-center gap-1">
+                <input type="number" id="${accId}" min="0" max="300" placeholder="SCORE"
+                  class="w-16 bg-[#0A0A0A] border border-[#333333] focus:border-[#00E5FF] px-1.5 py-0.5 text-[11px] text-[#00FF66] focus:outline-none" />
+                <button onclick="logTaskResult('weeklytest', 0, '${accId}', '', '${item.key}', true)"
+                  class="bb-bar-cyan px-2 py-0.5 text-[10px] hover:opacity-90">LOG &lt;GO&gt;</button>
+              </div>`;
         } else {
           const placeholder = item.kind === "srs" ? "RECALL%" : "ACC%";
           actionHtml = `
@@ -2017,11 +3141,30 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       const bm = computeBareMinimumEngine(simDate);
       const sched = computeConflictFreeSchedule(simDate);
       const loggedMins = appState.actualMinsByDate[simDate] || 0;
+      const pred = computeScorePrediction();
+      const isBasics = (appState.studyPath || "high_weightage") === "basics_first";
+
+      const lock = isPrefsLocked(simDate);
+      const predBannerStr = pred.nextExamMin !== null
+        ? `<button onclick="switchView('mocks')" class="px-1.5 py-0.5 border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black font-bold">P10 MIN: ${pred.nextExamMin}/300 · ODE: ${pred.nextExamExpected}/300 (S_max ${pred.kMax}) [F5]</button>`
+        : `<button onclick="switchView('mocks')" class="px-1.5 py-0.5 border border-[#555555] text-[#AAAAAA] hover:border-[#00E5FF] hover:text-[#00E5FF]">LOG SCORES FOR KALMAN PREDICTION [F5]</button>`;
+
+      const mockTxt = bm.upcomingMock
+        ? `<span class="text-[#F0F0F0]">NEXT EXAM: <strong class="bb-amber">${bm.upcomingMock.name}</strong> (${fmtDate(bm.upcomingMock.date)} · GOAL ${bm.upcomingMock.goal}/300)</span>`
+        : `<button onclick="switchView('mocks')" class="px-1.5 py-0.5 border border-[#FF9900] text-[#FF9900] hover:bg-[#FF9900] hover:text-black font-bold">+ ADD CUSTOM MOCK TESTS [F5]</button>`;
+
+      const lockTagHtml = lock.locked
+        ? `<span class="px-1.5 py-0.5 bg-[#1A0505] border border-[#FF3333] text-[#FF3333] font-bold">PREFS LOCKED TILL ${fmtDate(lock.until)}</span>`
+        : `<button onclick="lockPreferencesUntilNextExam()" class="px-1.5 py-0.5 border border-[#FF9900]/70 text-[#FF9900] hover:bg-[#FF9900] hover:text-black font-bold">LOCK PREFS</button>`;
 
       const bannerHtml = `
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-1.5 py-0.5 font-bold ${bm.tierTone === "red" ? "bb-bar-red" : bm.tierTone === "amber" ? "bb-bar-amber" : "bb-bar-green"}">${bm.tier}</span>
-          <span class="text-[#F0F0F0]">NEXT EXAM: <strong class="bb-amber">${bm.upcomingMock ? bm.upcomingMock.name : "N/A"}</strong> (${fmtDate(bm.upcomingMock?.date)} · GOAL ${bm.upcomingMock?.goal}/300)</span>
+          ${mockTxt}
+          <span class="px-1.5 py-0.5 border border-[#333333] text-[#CCCCCC]">${appState.testsPerWeek ?? 2} TESTS/WK</span>
+          ${lockTagHtml}
+          ${predBannerStr}
+          <button onclick="reopenBaselineSetup()" class="px-1.5 py-0.5 border border-[#555555] text-[#CCCCCC] hover:border-[#00E5FF] hover:text-[#00E5FF]">STRATEGY SETUP</button>
         </div>
         <div class="text-[11px] bb-cyan font-bold">FLOOR: ${(bm.floorMins/60).toFixed(1)}H | FULL PLAN: ${(sched.totalStudyMins/60).toFixed(1)}H | PW LIVE: ${(bm.pwMins/60).toFixed(1)}H | LOGGED: ${(loggedMins/60).toFixed(1)}H</div>
       `;
@@ -2053,20 +3196,47 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       document.getElementById("q3-sched-summary").textContent = `${sched.scheduledTasks.length} TASKS · ${sched.lockedEvents.length} LOCKED`;
       document.getElementById("q3-timeline-list").innerHTML = renderTimelineItems(sched.timeline, simDate, true);
 
-      // Q4 Top Unstudied by E0
-      document.getElementById("q4-top-e0-list").innerHTML = bm.unstudied.slice(0, 6).map((c, i) => `
-        <div class="bg-black border border-[#2A2A2A] px-2 py-1 flex items-center justify-between gap-2 text-[11px]">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="bb-cyan font-bold">#${i+1}</span>
-            ${getSubjTag(c.subj)}
-            <span class="truncate text-white font-semibold">${c.name}</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="bb-muted">w1:${c.w1}</span>
-            <span class="bb-amber font-bold">E0:${c.e0}</span>
-          </div>
-        </div>
-      `).join("");
+      // Q4 Learn Queue (Respecting Study Path or Sort Override)
+      const q4Btn = document.getElementById("q4-sort-btn");
+      const q4Title = document.getElementById("q4-queue-title");
+      const sortLabels = {
+        auto: `SORT: PATH (${isBasics ? "BASICS" : "HIGH-W1"})`,
+        basics: "SORT: BASICS TIER",
+        w1: "SORT: W1 DESC",
+        e0: "SORT: E0 DESC"
+      };
+      if (q4Btn) q4Btn.textContent = sortLabels[q4SortMode] || sortLabels.auto;
+      if (q4Title) {
+        q4Title.textContent = isBasics && q4SortMode === "auto"
+          ? "LEARN NEXT (FOUNDATION BASICS FIRST)"
+          : "LEARN NEXT (HIGH WEIGHTAGE / ROI)";
+      }
+
+      const q4Queue = [...bm.unstudied].sort((a, b) => {
+        if (q4SortMode === "basics") return computeLearnScore(b, "basics_first") - computeLearnScore(a, "basics_first");
+        if (q4SortMode === "w1") return b.w1 - a.w1 || b.e0 - a.e0;
+        if (q4SortMode === "e0") return b.e0 - a.e0 || b.w1 - a.w1;
+        return b.learnScore - a.learnScore;
+      });
+      document.getElementById("q4-top-e0-list").innerHTML = q4Queue.length
+        ? q4Queue.slice(0, 7).map((c, i) => `
+          <div class="bg-black border border-[#2A2A2A] px-2 py-1 flex items-center justify-between gap-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="bb-cyan font-bold">#${i+1}</span>
+              ${getSubjTag(c.subj)}
+              <span class="px-1 text-[9px] border border-[#333333] ${c.fTier === 1 ? "bb-cyan" : "bb-muted"}">T${c.fTier}</span>
+              <span class="truncate text-white font-semibold" title="${c.topics}">${c.name}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="bb-green font-bold">W1:${c.w1}</span>
+              <span class="bb-amber">E0:${c.e0}</span>
+              <input type="number" id="q4_acc_${c.id}" min="0" max="100" placeholder="%"
+                class="w-11 bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-[10px] text-[#00FF66]" />
+              <button onclick="logTaskResult('sprint', ${c.id}, 'q4_acc_${c.id}', '', 'sprint_${c.id}', true)"
+                class="bb-bar-green px-1.5 py-0.5 text-[10px]">LEARN</button>
+            </div>
+          </div>`).join("")
+        : `<div class="bb-green text-[11px] p-2">ALL 84 CHAPTERS STUDIED!</div>`;
 
       // Q4 Execution Tape
       const logs = appState.execLogByDate[simDate] || [];
@@ -2080,7 +3250,6 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
           </div>`).join("")
         : `<div class="bb-muted text-[10px] p-2">NO RESULTS LOGGED YET TODAY.</div>`;
 
-      // Restore last AI response if present
       if (appState.lastAiResponse) {
         setAiOutputHtml(`<div class="text-[11px] leading-relaxed">${formatTerminalAiText(appState.lastAiResponse)}</div>`);
       }
@@ -2105,6 +3274,7 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
         }
         const accId = `tl_${compact?"c":"f"}_acc_${idx}`;
         const chapId = ev.chap ? ev.chap.id : 0;
+        const placeholder = ev.kind === "weeklytest" ? "SCORE" : "%";
         return `
           <div class="border ${ev.isFloor ? "border-[#FF9900]/60" : "border-[#2A2A2A]"} bg-black px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div class="flex items-center gap-2 min-w-0">
@@ -2114,7 +3284,7 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
               <span class="bb-muted text-[10px]">(${ev.mins}m)</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${ev.kind !== "sweep" ? `<input type="number" id="${accId}" min="0" max="100" placeholder="%" class="w-12 bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-[10px] text-[#00FF66]" />` : ""}
+              ${ev.kind !== "sweep" ? `<input type="number" id="${accId}" min="0" max="${ev.kind === "weeklytest" ? 300 : 100}" placeholder="${placeholder}" class="w-14 bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-[10px] text-[#00FF66]" />` : ""}
               <button onclick="logTaskResult('${ev.kind}', ${chapId}, '${accId}', '', '${ev.key.replace(simDate + "_", "")}', true)"
                 class="bb-bar-green px-1.5 py-0.5 text-[10px]">LOG&amp;AI</button>
               <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 border border-[#555555] text-[#CCCCCC] text-[10px] hover:border-[#00E5FF] hover:text-[#00E5FF]">+GCAL</a>
@@ -2126,7 +3296,7 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
     function renderSchedView() {
       const simDate = appState.simDate;
       const cfg = appState.gcalConfig || DEFAULT_GCAL_CONFIG;
-      document.getElementById("sched-date-title").textContent = `${fmtDate(simDate)} 2026 // ASIA/KOLKATA`;
+      document.getElementById("sched-date-title").textContent = `${fmtDate(simDate)} // ASIA/KOLKATA`;
       document.getElementById("gcal-day-start").value = cfg.dayStart;
       document.getElementById("gcal-day-end").value = cfg.dayEnd;
       document.getElementById("gcal-break-mins").value = cfg.breakMins;
@@ -2212,8 +3382,179 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       }).join("");
     }
 
+    function renderDynamicRoadmap() {
+      const rm = computeDynamicRoadmap();
+      const titleEl = document.getElementById("dynamic-roadmap-title");
+      const metaEl = document.getElementById("dynamic-roadmap-meta");
+      const gridEl = document.getElementById("dynamic-roadmap-grid");
+      if (!gridEl) return;
+
+      const pathLabel = rm.studyPath === "basics_first" ? "BASICS-FIRST PROGRESSION" : "HIGH-WEIGHTAGE FIRST PROGRESSION";
+      titleEl.textContent = `ALGORITHMIC EXECUTION ROADMAP (${pathLabel})`;
+      metaEl.textContent = `TESTS: ${rm.testsPerWeek}/WK · LEARN BUDGET: ${(rm.learnMinsPerDay/60).toFixed(1)}H/DAY · QUEUED: ${rm.totalUnstudied} UNSTUDIED CH`;
+
+      const toneStyles = {
+        cyan: { border: "border-[#00E5FF]", txt: "bb-cyan" },
+        green: { border: "border-[#00FF66]", txt: "bb-green" },
+        amber: { border: "border-[#FF9900]", txt: "bb-amber" },
+        fuchsia: { border: "border-[#D946EF]", txt: "text-[#D946EF]" }
+      };
+
+      gridEl.innerHTML = rm.phases.map(ph => {
+        const st = toneStyles[ph.tone] || toneStyles.cyan;
+        const chNames = ph.chapters.slice(0, 6).map(c => c.name).join(", ");
+        const extraCh = ph.chapters.length > 6 ? ` (+${ph.chapters.length - 6} more)` : "";
+        const rescueTxt = ph.rescueList.length
+          ? `<div class="text-[10px] bb-red mt-1">RESCUE FIRST: ${ph.rescueList.map(c => c.name).join(", ")}</div>`
+          : "";
+        let paceVerdict = `<span class="bb-muted">LOG DAILY TESTS FOR SLOPE</span>`;
+        if (ph.predMin !== null) {
+          const delta = ph.predMin - ph.targetScore;
+          paceVerdict = delta >= 0
+            ? `<span class="bb-green">P10 MIN ${ph.predMin} (+${delta} ON PACE)</span>`
+            : `<span class="bb-red">P10 MIN ${ph.predMin} (${delta} VS GOAL · ODE ${ph.predExp})</span>`;
+        }
+
+        return `
+          <div class="bg-black border ${st.border} p-2.5 flex flex-col justify-between space-y-1.5">
+            <div>
+              <div class="${st.txt} font-bold mb-1">${ph.title}</div>
+              <div class="text-[10px] bb-muted mb-1">${fmtDate(ph.startDate)} – ${fmtDate(ph.endDate)} (${ph.days}D) · ${ph.weeklyTests} WEEKLY TESTS</div>
+              <div class="text-[#CCCCCC]">
+                ${ph.chapters.length ? `Study <strong class="text-white">${ph.chapters.length} ch</strong> (${ph.pacePerDay}/day): <span class="text-[#EAEAEA]">${chNames}${extraCh}</span>.` : `<span class="bb-green">Syllabus complete — Focus SRS &amp; Mock drills.</span>`}
+              </div>
+              ${rescueTxt}
+            </div>
+            <div class="pt-1.5 border-t border-[#1E1E1E] text-[10px] space-y-0.5">
+              <div class="flex justify-between"><span class="bb-muted">W1 COV:</span><span class="text-white font-bold">${ph.startW1Pct}% → ${ph.endW1Pct}%</span></div>
+              <div class="flex justify-between"><span class="bb-muted">GOAL:</span><strong class="${st.txt}">${ph.targetScore}/300 (${ph.mockName})</strong></div>
+              <div>${paceVerdict}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function computeExecutionStreak(simDate = appState.simDate) {
+      const studyDays = new Set();
+      const testDays = new Set();
+      const isoRx = /^\d{4}-\d{2}-\d{2}$/;
+
+      Object.entries(appState.actualMinsByDate || {}).forEach(([dt, mins]) => {
+        if (isoRx.test(dt) && Number(mins) > 0) studyDays.add(dt);
+      });
+      Object.entries(appState.execLogByDate || {}).forEach(([dt, entries]) => {
+        if (isoRx.test(dt) && Array.isArray(entries) && entries.length > 0) studyDays.add(dt);
+      });
+      Object.entries(appState.floorDoneByDate || {}).forEach(([dt, doneMap]) => {
+        if (!isoRx.test(dt) || !doneMap || typeof doneMap !== "object") return;
+        const doneKeys = Object.keys(doneMap).filter(k => doneMap[k]);
+        if (doneKeys.length > 0) studyDays.add(dt);
+        if (doneKeys.some(k => k.includes("weeklytest"))) testDays.add(dt);
+      });
+      (appState.chapters || []).forEach(c => {
+        if (c.studied && isoRx.test(c.studied)) studyDays.add(c.studied);
+      });
+      (appState.dailyScores || []).forEach(d => {
+        if (d && isoRx.test(d.date) && d.score !== null && !isNaN(d.score)) {
+          testDays.add(d.date);
+        }
+      });
+      (appState.mocks || []).forEach(m => {
+        if (m && isoRx.test(m.date) && m.score !== null && !isNaN(m.score)) {
+          testDays.add(m.date);
+        }
+      });
+
+      const activeDays = new Set([...studyDays, ...testDays]);
+
+      const countBackwardStreak = (daySet) => {
+        let anchor = null;
+        if (daySet.has(simDate)) anchor = simDate;
+        else if (daySet.has(addDays(simDate, -1))) anchor = addDays(simDate, -1);
+        else return 0;
+
+        let count = 0;
+        let cur = anchor;
+        while (daySet.has(cur) && count < 365) {
+          count++;
+          cur = addDays(cur, -1);
+        }
+        return count;
+      };
+
+      // Best historical combined streak across all active dates <= simDate
+      const sortedActive = [...activeDays].filter(d => d <= simDate).sort();
+      let bestStreak = 0;
+      let run = 0;
+      for (let i = 0; i < sortedActive.length; i++) {
+        if (i === 0 || diffDays(sortedActive[i - 1], sortedActive[i]) === 1) {
+          run++;
+        } else {
+          run = 1;
+        }
+        if (run > bestStreak) bestStreak = run;
+      }
+
+      return {
+        combinedStreak: countBackwardStreak(activeDays),
+        studyStreak: countBackwardStreak(studyDays),
+        testStreak: countBackwardStreak(testDays),
+        bestStreak,
+        todayActive: activeDays.has(simDate),
+        todayStudied: studyDays.has(simDate),
+        todayTested: testDays.has(simDate)
+      };
+    }
+
     function renderMocksView() {
-      document.getElementById("log-daily-date").value = appState.simDate;
+      const simDate = appState.simDate;
+      const lock = isPrefsLocked(simDate);
+      document.getElementById("log-daily-date").value = simDate;
+      const newMockDateEl = document.getElementById("new-mock-date");
+      if (newMockDateEl && !newMockDateEl.value) {
+        newMockDateEl.value = addDays(simDate, 7);
+      }
+
+      const f5Path = document.getElementById("f5-study-path");
+      if (f5Path) {
+        f5Path.value = appState.studyPath || "high_weightage";
+        f5Path.disabled = lock.locked;
+        f5Path.classList.toggle("opacity-60", lock.locked);
+        f5Path.classList.toggle("cursor-not-allowed", lock.locked);
+      }
+      const f5Freq = document.getElementById("f5-tests-pw");
+      const f5Dec = document.getElementById("f5-tests-dec");
+      const f5Inc = document.getElementById("f5-tests-inc");
+      if (f5Freq) {
+        f5Freq.value = appState.testsPerWeek ?? 2;
+        f5Freq.disabled = lock.locked;
+        f5Freq.classList.toggle("opacity-60", lock.locked);
+      }
+      if (f5Dec) { f5Dec.disabled = lock.locked; f5Dec.classList.toggle("opacity-40", lock.locked); }
+      if (f5Inc) { f5Inc.disabled = lock.locked; f5Inc.classList.toggle("opacity-40", lock.locked); }
+
+      const f5LockBadge = document.getElementById("f5-pref-lock-badge");
+      const f5LockBtn = document.getElementById("f5-pref-lock-btn");
+      if (f5LockBadge) {
+        f5LockBadge.classList.toggle("hidden", !lock.locked);
+        if (lock.locked) f5LockBadge.textContent = `LOCKED TILL ${fmtDate(lock.until)} (${lock.examName} · ${lock.daysLeft}D)`;
+      }
+      if (f5LockBtn) {
+        if (lock.locked) {
+          f5LockBtn.textContent = `PREFS LOCKED (${lock.daysLeft}D TO EXAM)`;
+          f5LockBtn.disabled = true;
+          f5LockBtn.className = "px-2 py-0.5 border border-[#FF3333]/60 text-[#FF3333] text-[10px] font-bold opacity-75 cursor-not-allowed";
+        } else {
+          f5LockBtn.textContent = "LOCK PREFS TILL NEXT EXAM";
+          f5LockBtn.disabled = false;
+          f5LockBtn.className = "px-2 py-0.5 border border-[#FF9900] text-[#FF9900] hover:bg-[#FF9900] hover:text-black text-[10px] font-bold";
+        }
+      }
+
+      const f5Count = document.getElementById("f5-mock-count-label");
+      if (f5Count) f5Count.textContent = `${(appState.mocks || []).length} CUSTOM MOCK(S)`;
+
+      const pred = computeScorePrediction();
 
       // Subject W1 bars
       const subjs = [
@@ -2238,75 +3579,293 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       }).join("");
       document.getElementById("subject-total-w1-badge").textContent = `TOTAL: ${totS} / ${totA} W1`;
 
+      // Prediction KPI Cards + Daily Study & Test-Taking Streak Card
+      const nextM = pred.upcomingMock;
+      const horizonLabel = nextM ? nextM.name.toUpperCase() : fmtDate(pred.defaultHorizonDate);
+      const minDelta = pred.nextExamMin !== null && nextM ? pred.nextExamMin - nextM.goal : null;
+      const streak = computeExecutionStreak(simDate);
+      const streakColor = streak.combinedStreak === 0
+        ? "bb-muted"
+        : streak.todayActive
+          ? "bb-green"
+          : "bb-amber";
+      const streakBorder = streak.combinedStreak > 0 && streak.todayActive
+        ? "border-[#00FF66]/60"
+        : streak.combinedStreak > 0
+          ? "border-[#FFB800]/60"
+          : "border-[#2A2A2A]";
+      const todayBadge = streak.todayActive
+        ? `<span class="bb-green">ACTIVE TODAY</span>`
+        : streak.combinedStreak > 0
+          ? `<span class="bb-amber">DUE TODAY</span>`
+          : `<span class="bb-muted">LOG STUDY/TEST</span>`;
+
+      document.getElementById("prediction-kpi-grid").innerHTML = `
+        <div class="bg-black border border-[#2A2A2A] p-2">
+          <div class="text-[10px] bb-muted">DAMPED MOMENTUM (KALMAN+RIDGE)</div>
+          <div class="text-sm font-extrabold ${pred.examSlope > 0 ? "bb-green" : pred.examSlope < 0 ? "bb-red" : "bb-amber"}">
+            ${pred.obsCount >= 2 ? `${pred.examSlope >= 0 ? "+" : ""}${pred.examSlope} /DAY` : "--"}
+          </div>
+          <div class="text-[10px] bb-muted">${pred.obsCount} TEST(S) · λ=0.069/D DECAY</div>
+        </div>
+        <div class="bg-black border border-[#2A2A2A] p-2">
+          <div class="text-[10px] bb-muted">SYLLABUS ASYMPTOTE (S_max)</div>
+          <div class="text-sm font-extrabold bb-cyan">${pred.kMax} / 300 <span class="text-[10px] font-normal">(${pred.regime})</span></div>
+          <div class="text-[10px] bb-muted">P10 DRAG+SIGMA: -${pred.downsideBuffer} PTS</div>
+        </div>
+        <div class="bg-black border border-[#FF9900]/60 p-2">
+          <div class="text-[10px] bb-amber">CONSERVATIVE P10 MIN ON ${horizonLabel}</div>
+          <div class="text-sm font-extrabold ${minDelta !== null && minDelta >= 0 ? "bb-green" : "bb-amber"}">
+            ${pred.nextExamMin !== null ? `${pred.nextExamMin} / 300` : "NEED DATA"}
+          </div>
+          <div class="text-[10px] ${minDelta !== null && minDelta >= 0 ? "bb-green" : "bb-red"}">
+            ${minDelta !== null ? `${minDelta >= 0 ? "+" : ""}${minDelta} VS GOAL (${nextM.goal})` : "LOG TESTS BELOW"}
+          </div>
+        </div>
+        <div class="bg-black border border-[#00E5FF]/50 p-2">
+          <div class="text-[10px] bb-cyan">ODE MEDIAN AT ${fmtDate(pred.defaultHorizonDate)}</div>
+          <div class="text-sm font-extrabold bb-cyan">
+            ${pred.nextExamExpected !== null ? `${pred.nextExamExpected} / 300` : "--"}
+          </div>
+          <div class="text-[10px] bb-muted">CONCAVE SATURATION CURVE</div>
+        </div>
+        <div id="f5-streak-kpi-card" class="bg-black border ${streakBorder} p-2">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="bb-muted">STUDY &amp; TEST STREAK</span>
+            ${todayBadge}
+          </div>
+          <div class="text-sm font-extrabold ${streakColor}">
+            ${streak.combinedStreak} DAY${streak.combinedStreak === 1 ? "" : "S"}
+          </div>
+          <div class="text-[10px] bb-muted">STUDY: ${streak.studyStreak}D · TESTS: ${streak.testStreak}D · BEST: ${streak.bestStreak}D</div>
+        </div>
+      `;
+
+      // Scored daily tests & sorted custom mocks
+      const scoredDaily = (appState.dailyScores || [])
+        .filter(d => d.score !== null && !isNaN(d.score))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const mData = [...(appState.mocks || [])].sort((a, b) => a.date.localeCompare(b.date));
+
+      // Dynamic Full-Width Prediction Ladder SVG bounds
+      const allDates = [
+        simDate,
+        addDays(simDate, 28),
+        ...scoredDaily.map(d => d.date),
+        ...mData.map(m => m.date)
+      ].sort();
+      const startIso = allDates[0] || simDate;
+      const rawEnd = allDates[allDates.length - 1] || addDays(simDate, 28);
+      const endIso = rawEnd > addDays(startIso, 7) ? rawEnd : addDays(startIso, 14);
+
+      const pSvg = document.getElementById("prediction-ladder-svg");
+      const PW = 900, PH = 240, ppL = 38, ppR = 24, ppT = 18, ppB = 26;
+      const totalSpanDays = Math.max(1, diffDays(startIso, endIso));
+      const xP = iso => ppL + (Math.max(0, Math.min(totalSpanDays, diffDays(startIso, iso))) / totalSpanDays) * (PW - ppL - ppR);
+      const yP = v => ppT + (PH - ppT - ppB) - (Math.min(300, Math.max(0, v)) / 300) * (PH - ppT - ppB);
+
+      let pHtml = "";
+      [0, 75, 150, 225, 300].forEach(v => {
+        pHtml += `<line x1="${ppL}" y1="${yP(v)}" x2="${PW-ppR}" y2="${yP(v)}" stroke="#1E1E1E" stroke-width="1"/>`;
+        pHtml += `<text x="${ppL-6}" y="${yP(v)+3}" text-anchor="end" fill="#666" font-size="10">${v}</text>`;
+      });
+
+      // Saturation asymptote ceiling S_max line
+      if (pred.kMax && pred.kMax < 298) {
+        pHtml += `<line x1="${ppL}" y1="${yP(pred.kMax)}" x2="${PW-ppR}" y2="${yP(pred.kMax)}" stroke="#00E5FF" stroke-opacity="0.30" stroke-width="1" stroke-dasharray="2 6"/>`;
+        pHtml += `<text x="${PW-ppR-4}" y="${yP(pred.kMax)-4}" text-anchor="end" fill="#00E5FF" fill-opacity="0.6" font-size="9">SATURATION CAP S_max: ${pred.kMax}</text>`;
+      }
+
+      const todayX = xP(simDate);
+      pHtml += `<line x1="${todayX}" y1="${ppT}" x2="${todayX}" y2="${PH-ppB}" stroke="#333333" stroke-width="1" stroke-dasharray="2 2"/>`;
+      pHtml += `<text x="${todayX}" y="${ppT-5}" text-anchor="middle" fill="#888" font-size="9">TODAY (${fmtDate(simDate)})</text>`;
+
+      if (mData.length > 0) {
+        if (mData.length > 1) {
+          pHtml += `<polyline fill="none" stroke="#FF9900" stroke-width="1.5" stroke-dasharray="6 4" points="${mData.map(m => `${xP(m.date)},${yP(m.goal)}`).join(" ")}"/>`;
+        }
+        mData.forEach(m => {
+          pHtml += `<text x="${xP(m.date)}" y="${PH-8}" text-anchor="middle" fill="#888" font-size="9">${m.name.slice(0,10)}</text>`;
+          pHtml += `<circle cx="${xP(m.date)}" cy="${yP(m.goal)}" r="2.5" fill="#FF9900"/>`;
+        });
+      } else {
+        pHtml += `<text x="${xP(endIso)}" y="${PH-8}" text-anchor="end" fill="#666" font-size="9">${fmtDate(endIso)}</text>`;
+      }
+
+      if (scoredDaily.length > 0) {
+        const dailyScaledPts = scoredDaily.map(d => ({
+          date: d.date,
+          val: Math.min(300, Math.max(0, Math.round(d.score * pred.scaleFactor * pred.transferFactor)))
+        }));
+        if (dailyScaledPts.length > 1) {
+          pHtml += `<polyline fill="none" stroke="#00FF66" stroke-width="2" points="${dailyScaledPts.map(d => `${xP(d.date)},${yP(d.val)}`).join(" ")}"/>`;
+        }
+        dailyScaledPts.forEach(d => {
+          pHtml += `<rect x="${xP(d.date)-3}" y="${yP(d.val)-3}" width="6" height="6" fill="#00FF66"/>`;
+        });
+      }
+
+      if (pred.obsCount >= 1) {
+        const anchorDate = pred.lastDate;
+        const horizonSpan = Math.max(1, diffDays(anchorDate, endIso));
+        const sampledDates = [anchorDate, pred.defaultHorizonDate, ...mData.filter(m => m.date >= anchorDate).map(m => m.date), endIso];
+        for (let step = 2; step < horizonSpan; step += 2) {
+          sampledDates.push(addDays(anchorDate, step));
+        }
+        const uniqFuture = [...new Set(sampledDates.filter(d => d >= anchorDate))].sort();
+
+        const trendPts = uniqFuture.map(dt => ({
+          date: dt,
+          val: dt === anchorDate ? pred.lastObsVal : pred.predictExamAt(dt)
+        }));
+        const minPts = uniqFuture.map(dt => ({
+          date: dt,
+          val: pred.predictMinExamAt(dt)
+        }));
+
+        pHtml += `<polyline fill="none" stroke="#00E5FF" stroke-width="2.2" stroke-dasharray="4 4" points="${trendPts.map(p => `${xP(p.date)},${yP(p.val)}`).join(" ")}"/>`;
+        pHtml += `<polyline fill="none" stroke="#FF3333" stroke-width="1.8" stroke-dasharray="2 3" points="${minPts.map(p => `${xP(p.date)},${yP(p.val)}`).join(" ")}"/>`;
+
+        const keyMarkers = [pred.defaultHorizonDate, ...mData.filter(m => m.date > anchorDate).map(m => m.date)];
+        [...new Set(keyMarkers)].forEach(dt => {
+          pHtml += `<circle cx="${xP(dt)}" cy="${yP(pred.predictExamAt(dt))}" r="3.5" fill="#000000" stroke="#00E5FF" stroke-width="1.5"/>`;
+        });
+
+        if (pred.nextExamMin !== null) {
+          const targetDt = pred.defaultHorizonDate;
+          const nx = xP(targetDt);
+          const nyMin = yP(pred.nextExamMin);
+          const nyExp = yP(pred.nextExamExpected);
+          pHtml += `<circle cx="${nx}" cy="${nyMin}" r="4.5" fill="#FF3333" stroke="#000" stroke-width="1"/>`;
+          pHtml += `<text x="${Math.min(PW - 98, nx + 6)}" y="${Math.min(PH - 30, nyMin + 12)}" fill="#FF3333" font-size="10" font-weight="bold">P10 MIN: ${pred.nextExamMin}</text>`;
+          pHtml += `<text x="${Math.min(PW - 98, nx + 6)}" y="${Math.max(ppT + 10, nyExp - 6)}" fill="#00E5FF" font-size="10" font-weight="bold">ODE: ${pred.nextExamExpected}</text>`;
+        }
+      } else {
+        pHtml += `<text x="${PW/2}" y="${PH/2}" text-anchor="middle" fill="#666" font-size="12">LOG TEST SCORES FOR KALMAN + DAMPED LEARNING ODE PREDICTION</text>`;
+      }
+
+      const scoredM = mData.map((m, i) => ({ ...m, i })).filter(m => m.score !== null);
+      if (scoredM.length > 1) {
+        pHtml += `<polyline fill="none" stroke="#FF3333" stroke-width="2" points="${scoredM.map(m => `${xP(m.date)},${yP(m.score)}`).join(" ")}"/>`;
+      }
+      scoredM.forEach(m => {
+        pHtml += `<rect x="${xP(m.date)-4}" y="${yP(m.score)-4}" width="8" height="8" fill="#FF3333"/>`;
+      });
+      pSvg.innerHTML = pHtml;
+
       // Daily Score SVG
       const dSvg = document.getElementById("daily-score-svg");
-      const dData = appState.dailyScores;
-      const W = 600, H = 200, pL = 32, pR = 12, pT = 14, pB = 24;
-      const xD = i => pL + (i / Math.max(1, dData.length - 1)) * (W - pL - pR);
-      const yD = v => pT + (H - pT - pB) - (Math.min(100, Math.max(0, v)) / 100) * (H - pT - pB);
+      const W = 600, H = 200, pL = 34, pR = 14, pT = 14, pB = 24;
+      const dMax = pred.dailyMaxScale || 100;
+      const dStart = scoredDaily.length ? scoredDaily[0].date : simDate;
+      const dEndTarget = addDays(scoredDaily.length ? scoredDaily[scoredDaily.length - 1].date : simDate, 7);
+      const dEnd = dEndTarget > simDate ? dEndTarget : addDays(simDate, 7);
+      const dSpan = Math.max(7, diffDays(dStart, dEnd));
+      const xD = iso => pL + (Math.max(0, Math.min(dSpan, diffDays(dStart, iso))) / dSpan) * (W - pL - pR);
+      const yD = v => pT + (H - pT - pB) - (Math.min(dMax, Math.max(0, v)) / dMax) * (H - pT - pB);
+
       let dHtml = "";
-      [0, 25, 50, 75, 100].forEach(v => {
+      const ticks = dMax === 100 ? [0, 25, 50, 75, 100] : [0, 75, 150, 225, 300];
+      ticks.forEach(v => {
         dHtml += `<line x1="${pL}" y1="${yD(v)}" x2="${W-pR}" y2="${yD(v)}" stroke="#222" stroke-width="1"/>`;
         dHtml += `<text x="${pL-4}" y="${yD(v)+3}" text-anchor="end" fill="#666" font-size="9">${v}</text>`;
       });
-      dData.forEach((d, i) => {
-        if (i % 3 === 0 || i === dData.length - 1)
-          dHtml += `<text x="${xD(i)}" y="${H-6}" text-anchor="middle" fill="#666" font-size="9">${fmtDate(d.date)}</text>`;
+      [dStart, addDays(dStart, Math.floor(dSpan / 2)), dEnd].forEach(dt => {
+        dHtml += `<text x="${xD(dt)}" y="${H-6}" text-anchor="middle" fill="#666" font-size="9">${fmtDate(dt)}</text>`;
       });
-      dHtml += `<polyline fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-dasharray="3 2" points="${dData.map((d,i)=>`${xD(i)},${yD(d.goal)}`).join(" ")}"/>`;
-      const scoredD = dData.map((d, i) => ({ ...d, i })).filter(d => d.score !== null);
-      if (scoredD.length > 1)
-        dHtml += `<polyline fill="none" stroke="#00FF66" stroke-width="2" points="${scoredD.map(d=>`${xD(d.i)},${yD(d.score)}`).join(" ")}"/>`;
-      scoredD.forEach(d => {
-        dHtml += `<rect x="${xD(d.i)-3}" y="${yD(d.score)-3}" width="6" height="6" fill="#00FF66"/>`;
+
+      if (scoredDaily.length > 1) {
+        dHtml += `<polyline fill="none" stroke="#00FF66" stroke-width="2" points="${scoredDaily.map(d => `${xD(d.date)},${yD(d.score)}`).join(" ")}"/>`;
+      }
+      scoredDaily.forEach(d => {
+        dHtml += `<rect x="${xD(d.date)-3}" y="${yD(d.score)-3}" width="6" height="6" fill="#00FF66"/>`;
       });
+
+      if (scoredDaily.length >= 1 && pred.obsCount >= 2) {
+        const lastD = scoredDaily[scoredDaily.length - 1];
+        const dFutureSpan = Math.max(1, diffDays(lastD.date, dEnd));
+        const futureDailyDates = [lastD.date];
+        for (let s = 2; s < dFutureSpan; s += 2) futureDailyDates.push(addDays(lastD.date, s));
+        if (dEnd > lastD.date) futureDailyDates.push(dEnd);
+
+        const convDenom = (pred.scaleFactor || 1) * (pred.transferFactor || 1);
+        const futTrend = futureDailyDates.map((dt, i) => ({
+          date: dt,
+          val: i === 0 ? lastD.score : pred.predictDailyAt(dt)
+        }));
+        const futMin = futureDailyDates.map(dt => ({
+          date: dt,
+          val: Math.min(dMax, Math.max(0, +(pred.predictMinExamAt(dt) / convDenom).toFixed(1)))
+        }));
+        dHtml += `<polyline fill="none" stroke="#00E5FF" stroke-width="2" stroke-dasharray="4 4" points="${futTrend.map(p => `${xD(p.date)},${yD(p.val)}`).join(" ")}"/>`;
+        dHtml += `<polyline fill="none" stroke="#FF3333" stroke-width="1.5" stroke-dasharray="2 3" points="${futMin.map(p => `${xD(p.date)},${yD(p.val)}`).join(" ")}"/>`;
+      } else if (scoredDaily.length === 0) {
+        dHtml += `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#666" font-size="10">LOG YOUR FIRST DAILY TEST SCORE BELOW</text>`;
+      }
       dSvg.innerHTML = dHtml;
 
-      // Mock Ladder SVG & Table
+      // Custom Mock Ladder SVG & Editable Table
       const mSvg = document.getElementById("mock-ladder-svg");
-      const mData = appState.mocks;
-      const xM = i => pL + (i / Math.max(1, mData.length - 1)) * (W - pL - pR);
+      const xM = i => mData.length <= 1 ? (pL + (W - pL - pR) / 2) : pL + (i / (mData.length - 1)) * (W - pL - pR);
       const yM = v => pT + (H - pT - pB) - (Math.min(300, Math.max(0, v)) / 300) * (H - pT - pB);
       let mHtml = "";
       [0, 75, 150, 225, 300].forEach(v => {
         mHtml += `<line x1="${pL}" y1="${yM(v)}" x2="${W-pR}" y2="${yM(v)}" stroke="#222" stroke-width="1"/>`;
         mHtml += `<text x="${pL-4}" y="${yM(v)+3}" text-anchor="end" fill="#666" font-size="9">${v}</text>`;
       });
-      mData.forEach((m, i) => {
-        mHtml += `<text x="${xM(i)}" y="${H-6}" text-anchor="middle" fill="#999" font-size="9">${m.name}</text>`;
-      });
-      mHtml += `<polyline fill="none" stroke="#FF9900" stroke-width="2" points="${mData.map((m,i)=>`${xM(i)},${yM(m.goal)}`).join(" ")}"/>`;
-      const scoredM = mData.map((m, i) => ({ ...m, i })).filter(m => m.score !== null);
-      if (scoredM.length > 1)
-        mHtml += `<polyline fill="none" stroke="#FF3333" stroke-width="2" points="${scoredM.map(m=>`${xM(m.i)},${yM(m.score)}`).join(" ")}"/>`;
-      scoredM.forEach(m => {
-        mHtml += `<rect x="${xM(m.i)-3.5}" y="${yM(m.score)-3.5}" width="7" height="7" fill="#FF3333"/>`;
-      });
+
+      if (mData.length === 0) {
+        mHtml += `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#666" font-size="10">NO CUSTOM MOCKS YET — ADD YOUR MOCK TESTS BELOW</text>`;
+      } else {
+        mData.forEach((m, i) => {
+          mHtml += `<text x="${xM(i)}" y="${H-6}" text-anchor="middle" fill="#999" font-size="9">${m.name.slice(0,10)}</text>`;
+          mHtml += `<circle cx="${xM(i)}" cy="${yM(m.goal)}" r="3" fill="#FF9900"/>`;
+        });
+        if (mData.length > 1) {
+          mHtml += `<polyline fill="none" stroke="#FF9900" stroke-width="2" points="${mData.map((m,i)=>`${xM(i)},${yM(m.goal)}`).join(" ")}"/>`;
+          if (pred.obsCount >= 2) {
+            mHtml += `<polyline fill="none" stroke="#00E5FF" stroke-width="1.8" stroke-dasharray="4 4" points="${mData.map((m,i)=>`${xM(i)},${yM(pred.predictExamAt(m.date))}`).join(" ")}"/>`;
+            mHtml += `<polyline fill="none" stroke="#FF3333" stroke-width="1.5" stroke-dasharray="2 3" points="${mData.map((m,i)=>`${xM(i)},${yM(pred.predictMinExamAt(m.date))}`).join(" ")}"/>`;
+          }
+        }
+        if (scoredM.length > 1) {
+          mHtml += `<polyline fill="none" stroke="#FF3333" stroke-width="2" points="${scoredM.map(m=>`${xM(m.i)},${yM(m.score)}`).join(" ")}"/>`;
+        }
+        scoredM.forEach(m => {
+          mHtml += `<rect x="${xM(m.i)-3.5}" y="${yM(m.score)-3.5}" width="7" height="7" fill="#FF3333"/>`;
+        });
+      }
       mSvg.innerHTML = mHtml;
 
-      document.getElementById("mock-ladder-tbody").innerHTML = mData.map(m => {
-        const d = m.score !== null ? m.score - m.goal : null;
-        return `
-          <tr>
-            <td class="py-1.5 px-2 font-bold text-white">${m.name}</td>
-            <td class="py-1.5 px-2 bb-muted">${fmtDate(m.date)}</td>
-            <td class="py-1.5 px-2 bb-amber font-bold">${m.goal}</td>
-            <td class="py-1.5 px-2"><input type="number" min="0" max="300" value="${m.score ?? ""}" placeholder="--" onchange="updateMockScore('${m.id}', this.value)" class="w-14 bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-right text-white"/></td>
-            <td class="py-1.5 px-2">
-              <select onchange="updateMockLeakTag('${m.id}', this.value)" class="bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-[10px] text-[#CCCCCC]">
-                <option value="" ${!m.leakTag?"selected":""}>-- LEAK --</option>
-                <option value="Concept Gap" ${m.leakTag==="Concept Gap"?"selected":""}>Concept Gap</option>
-                <option value="Silly / Calc Error" ${m.leakTag==="Silly / Calc Error"?"selected":""}>Silly / Calc Error</option>
-                <option value="Time Trap" ${m.leakTag==="Time Trap"?"selected":""}>Time Trap</option>
-                <option value="Formula Recall" ${m.leakTag==="Formula Recall"?"selected":""}>Formula Recall</option>
-              </select>
-            </td>
-            <td class="py-1.5 px-2 text-right font-bold ${d===null?"bb-muted":d>=0?"bb-green":"bb-red"}">${d===null?"--":(d>=0?`+${d}`:d)}</td>
-          </tr>`;
-      }).join("");
+      document.getElementById("mock-ladder-tbody").innerHTML = mData.length
+        ? mData.map(m => {
+            const d = m.score !== null ? m.score - m.goal : null;
+            return `
+              <tr>
+                <td class="py-1 px-1.5"><input type="text" value="${m.name.replace(/"/g, '&quot;')}" onchange="updateMockField('${m.id}', 'name', this.value)" class="w-24 bg-[#0A0A0A] border border-[#2A2A2A] focus:border-[#00E5FF] px-1 py-0.5 font-bold text-white"/></td>
+                <td class="py-1 px-1.5"><input type="date" value="${m.date}" onchange="updateMockField('${m.id}', 'date', this.value)" class="bg-[#0A0A0A] border border-[#2A2A2A] px-1 py-0.5 text-[10px] bb-cyan"/></td>
+                <td class="py-1 px-1.5"><input type="number" min="0" max="300" value="${m.goal}" onchange="updateMockField('${m.id}', 'goal', this.value)" class="w-12 bg-[#0A0A0A] border border-[#2A2A2A] px-1 py-0.5 text-right bb-amber font-bold"/></td>
+                <td class="py-1 px-1.5"><input type="number" min="0" max="300" value="${m.score ?? ""}" placeholder="--" onchange="updateMockScore('${m.id}', this.value)" class="w-12 bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-right text-white"/></td>
+                <td class="py-1 px-1.5">
+                  <select onchange="updateMockLeakTag('${m.id}', this.value)" class="bg-[#0A0A0A] border border-[#333333] px-1 py-0.5 text-[10px] text-[#CCCCCC]">
+                    <option value="" ${!m.leakTag?"selected":""}>-- LEAK --</option>
+                    <option value="Concept Gap" ${m.leakTag==="Concept Gap"?"selected":""}>Concept Gap</option>
+                    <option value="Silly / Calc Error" ${m.leakTag==="Silly / Calc Error"?"selected":""}>Silly / Calc Error</option>
+                    <option value="Time Trap" ${m.leakTag==="Time Trap"?"selected":""}>Time Trap</option>
+                    <option value="Formula Recall" ${m.leakTag==="Formula Recall"?"selected":""}>Formula Recall</option>
+                  </select>
+                </td>
+                <td class="py-1 px-1.5 text-right font-bold ${d===null?"bb-muted":d>=0?"bb-green":"bb-red"}">${d===null?"--":(d>=0?`+${d}`:d)}</td>
+                <td class="py-1 px-1 text-center"><button onclick="deleteCustomMock('${m.id}')" title="Delete Mock" class="px-1.5 py-0.5 border border-[#FF3333]/60 text-[#FF3333] hover:bg-[#FF3333] hover:text-black text-[10px]">[X]</button></td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="7" class="p-3 text-center bb-muted">NO MOCK TESTS ADDED. USE "+ ADD MOCK" ABOVE OR CLICK "+ TEMPLATE MOCKS".</td></tr>`;
+
+      renderDynamicRoadmap();
     }
 
     function renderAll() {
+      renderBaselineBanner();
       renderTicker();
       renderTermAndFloorViews();
       renderSchedView();
@@ -2315,8 +3874,74 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
     }
 
     // =========================================================================
-    // 10. KEYBOARD SHORTCUTS & BOOTSTRAP
+    // 10. SUPERSYNC BRIDGE, KEYBOARD SHORTCUTS & BOOTSTRAP
     // =========================================================================
+    function updateSuperSyncUi(status, detail) {
+      const btn = document.getElementById("supersync-auth-btn");
+      const badge = document.getElementById("tick-supersync-badge");
+      if (currentAuthUser) {
+        const label = currentAuthUser.email || currentAuthUser.displayName || "USER";
+        btn.textContent = `SUPERSYNC: ${label} [SIGN OUT]`;
+        btn.className = "px-2 py-1 bg-[#05140A] border border-[#00FF66] text-[#00FF66] hover:bg-[#00FF66] hover:text-black text-[11px] font-bold";
+      } else {
+        btn.textContent = "SUPERSYNC: SIGN IN";
+        btn.className = "px-2 py-1 bg-[#111111] border border-[#00E5FF] text-[#00E5FF] hover:bg-[#00E5FF] hover:text-black text-[11px] font-bold";
+      }
+
+      if (status === "SYNCED") {
+        badge.textContent = "SYNC: CLOUD LIVE";
+        badge.className = "px-1.5 py-0.5 bg-[#05140A] border border-[#00FF66] text-[#00FF66] font-bold";
+      } else if (status === "SYNCING") {
+        badge.textContent = "SYNC: SAVING...";
+        badge.className = "px-1.5 py-0.5 bg-[#1A1200] border border-[#FF9900] text-[#FF9900] font-bold";
+      } else if (status === "ERROR") {
+        badge.textContent = "SYNC: ERR (LOCAL SAFE)";
+        badge.className = "px-1.5 py-0.5 bg-[#1A0505] border border-[#FF3333] text-[#FF3333] font-bold";
+        if (detail) console.warn("SuperSync detail:", detail);
+      } else {
+        badge.textContent = "SYNC: LOCAL CACHE";
+        badge.className = "px-1.5 py-0.5 border border-[#555555] text-[#AAAAAA] font-bold";
+      }
+    }
+
+    async function handleSuperSyncAuthClick() {
+      if (!window.EnigmaSuperSync) {
+        return showToast("SUPERSYNC MODULE INITIALIZING...", "amber");
+      }
+      try {
+        if (currentAuthUser) {
+          await window.EnigmaSuperSync.signOutUser();
+          showToast("SIGNED OUT OF SUPERSYNC", "amber");
+        } else {
+          await window.EnigmaSuperSync.signIn();
+          showToast("SUPERSYNC CONNECTED", "green");
+        }
+      } catch (err) {
+        showToast(`AUTH ERROR: ${err?.message || err}`, "red");
+      }
+    }
+
+    function initSuperSyncBridge() {
+      if (!window.EnigmaSuperSync) return;
+      window.EnigmaSuperSync.init({
+        onAuthReady: (user) => {
+          currentAuthUser = user;
+          loadState();
+          renderAll();
+          updateSuperSyncUi(user ? "SYNCING" : "LOCAL_ONLY");
+        },
+        onSyncStatus: (status, detail) => {
+          updateSuperSyncUi(status, detail);
+        },
+        onRemoteState: (remoteData, exists) => {
+          if (exists && remoteData) {
+            applyRemoteWorkspace(remoteData);
+          }
+        },
+        getCurrentAppState: () => appState
+      });
+    }
+
     window.addEventListener("keydown", e => {
       const tag = document.activeElement?.tagName;
       if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
@@ -2338,7 +3963,10 @@ Keep total output under 180 words. Cite exact chapter names, E0 scores, w1 weigh
       loadState();
       switchView(appState.activeView || "term");
       renderAll();
+      if (window.EnigmaSuperSync) initSuperSyncBridge();
+      else window.addEventListener("enigma-supersync-ready", initSuperSyncBridge, { once: true });
     });
   </script>
+  <script type="module" src="/public/supersync.js"></script>
 </body>
 </html>
